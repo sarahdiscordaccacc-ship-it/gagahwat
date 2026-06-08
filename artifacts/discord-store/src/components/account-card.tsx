@@ -65,7 +65,7 @@ export function AccountCard({ account }: { account: Account }) {
       {/* Image */}
       <div className="relative w-full aspect-[16/9] bg-[#080808] overflow-hidden">
         {account.imageUrl ? (
-          <img src={account.imageUrl} alt={account.title} className="w-full h-full object-contain" />
+          <img src={account.imageUrl} alt={account.title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <span className="text-5xl font-black text-white/[0.04] tracking-tighter select-none">
