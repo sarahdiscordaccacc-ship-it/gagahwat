@@ -65,7 +65,7 @@ export function AccountCard({ account }: { account: Account }) {
       {/* Image */}
       <div className="relative w-full aspect-[16/9] bg-[#080808] overflow-hidden">
         {account.imageUrl ? (
-          <img src={account.imageUrl} alt={account.title} className="w-full h-full object-cover" />
+          <img src={account.imageUrl} alt={account.title} className="w-full h-full object-contain" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <span className="text-5xl font-black text-white/[0.04] tracking-tighter select-none">
@@ -73,11 +73,6 @@ export function AccountCard({ account }: { account: Account }) {
             </span>
           </div>
         )}
-        <div className="absolute top-3 left-3">
-          <span className={`${tierStyle} text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full`}>
-            {tierLabel}
-          </span>
-        </div>
         {account.sold && (
           <div className="absolute inset-0 bg-black/75 flex items-center justify-center">
             <span className="text-white/50 font-bold tracking-widest text-sm uppercase">Sold Out</span>
