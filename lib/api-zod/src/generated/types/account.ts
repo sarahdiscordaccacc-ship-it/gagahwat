@@ -26,5 +26,7 @@ export interface Account {
      * @nullable
      */
   imageUrl?: string | null;
+  /** Array of Discord badge filenames to display on the card */
+  badges?: string[];
   createdAt: string;
 }

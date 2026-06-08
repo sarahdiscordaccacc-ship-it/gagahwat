@@ -12,6 +12,7 @@ export const accountsTable = pgTable("accounts", {
   sold: boolean("sold").notNull().default(false),
   memberSince: text("member_since"),
   imageUrl: text("image_url"),
+  badges: text("badges").array().notNull().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

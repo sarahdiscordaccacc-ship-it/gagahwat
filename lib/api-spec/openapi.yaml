@@ -179,6 +179,11 @@ components:
         imageUrl:
           type: ["string", "null"]
           description: "Base64 data URL or image URL for the account card"
+        badges:
+          type: array
+          items:
+            type: string
+          description: "Array of Discord badge filenames to display on the card"
         createdAt:
           type: string
 
@@ -202,6 +207,10 @@ components:
           type: string
         imageUrl:
           type: string
+        badges:
+          type: array
+          items:
+            type: string
 
     AccountUpdate:
       type: object
@@ -224,6 +233,10 @@ components:
           type: string
         imageUrl:
           type: string
+        badges:
+          type: array
+          items:
+            type: string
 
     StoreStats:
       type: object

@@ -29,6 +29,8 @@ export interface Account {
      * @nullable
      */
   imageUrl?: string | null;
+  /** Array of Discord badge filenames to display on the card */
+  badges?: string[];
   createdAt: string;
 }
 
@@ -40,6 +42,7 @@ export interface AccountInput {
   features: string[];
   memberSince?: string;
   imageUrl?: string;
+  badges?: string[];
 }
 
 export interface AccountUpdate {
@@ -51,6 +54,7 @@ export interface AccountUpdate {
   sold?: boolean;
   memberSince?: string;
   imageUrl?: string;
+  badges?: string[];
 }
 
 export interface StoreStats {

@@ -15,4 +15,5 @@ export interface AccountUpdate {
   sold?: boolean;
   memberSince?: string;
   imageUrl?: string;
+  badges?: string[];
 }

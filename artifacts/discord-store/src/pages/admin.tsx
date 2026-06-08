@@ -6,27 +6,74 @@ import {
   useUpdateAccount,
   useDeleteAccount,
   getListAccountsQueryKey,
-  getGetStatsQueryKey
+  getGetStatsQueryKey,
+  Account,
+  AccountInput,
 } from "@workspace/api-client-react";
-import { AccountInput, Account } from "@workspace/api-client-react/src/generated/api.schemas";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, Edit2, Plus, X, ImagePlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const INITIAL_FORM: AccountInput & { imageUrl?: string } = {
+const BADGE_BASE = "https://raw.githubusercontent.com/Fmasterpro27/Discord-badges/main/assets/profile_badges/";
+
+const ALL_BADGES = [
+  { id: "discordnitro",        label: "Nitro",               file: "discordnitro.svg" },
+  { id: "earlysupporter",      label: "Early Supporter",     file: "earlysupporter.png" },
+  { id: "discordpartner",      label: "Partner",             file: "discordpartner.svg" },
+  { id: "discordstaff",        label: "Staff",               file: "discordstaff.svg" },
+  { id: "certifiedmod",        label: "Certified Mod",       file: "certifiedmod.svg" },
+  { id: "discordmod",          label: "Moderator",           file: "discordmod.svg" },
+  { id: "activedeveloper",     label: "Active Developer",    file: "activedeveloper.svg" },
+  { id: "discordbotdev",       label: "Bot Developer",       file: "discordbotdev.svg" },
+  { id: "discordbughunter1",   label: "Bug Hunter",          file: "discordbughunter1.svg" },
+  { id: "discordbughunter2",   label: "Bug Hunter Gold",     file: "discordbughunter2.svg" },
+  { id: "hypesquadevents",     label: "HypeSquad Events",    file: "hypesquadevents.svg" },
+  { id: "hypesquadbalance",    label: "HypeSquad Balance",   file: "hypesquadbalance.svg" },
+  { id: "hypesquadbravery",    label: "HypeSquad Bravery",   file: "hypesquadbravery.svg" },
+  { id: "hypesquadbrilliance", label: "HypeSquad Brilliance",file: "hypesquadbrilliance.svg" },
+  { id: "discordlootbox",      label: "Loot Box",            file: "discordlootbox.svg" },
+  { id: "orb",                 label: "Orb",                 file: "orb.svg" },
+  { id: "quest",               label: "Quest",               file: "quest.png" },
+  { id: "username",            label: "Legacy Username",     file: "username.png" },
+];
+
+const TIERS = [
+  { value: "common",              label: "Common" },
+  { value: "rare",                label: "Rare" },
+  { value: "og",                  label: "OG" },
+  { value: "nitro",               label: "Nitro" },
+  { value: "early_supporter",     label: "Early Supporter" },
+  { value: "hype_squad_events",   label: "HypeSquad Events" },
+  { value: "hype_squad_balance",  label: "HypeSquad Balance" },
+  { value: "hype_squad_bravery",  label: "HypeSquad Bravery" },
+  { value: "hype_squad_brilliance","label": "HypeSquad Brilliance" },
+  { value: "bug_hunter",          label: "Bug Hunter" },
+  { value: "bug_hunter_gold",     label: "Bug Hunter Gold" },
+  { value: "partner",             label: "Partner" },
+  { value: "staff",               label: "Discord Staff" },
+  { value: "certified_mod",       label: "Certified Mod" },
+  { value: "active_developer",    label: "Active Developer" },
+  { value: "bot_developer",       label: "Bot Developer" },
+  { value: "connections",         label: "Connections" },
+];
+
+type FormState = AccountInput & { imageUrl?: string; badges?: string[] };
+
+const INITIAL_FORM: FormState = {
   title: "",
   description: "",
   price: 0,
   tier: "common",
   features: [""],
   memberSince: "",
-  imageUrl: ""
+  imageUrl: "",
+  badges: [],
 };
 
 export default function Admin() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [formState, setFormState] = useState<AccountInput & { imageUrl?: string }>(INITIAL_FORM);
+  const [formState, setFormState] = useState<FormState>(INITIAL_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [imagePreview, setImagePreview] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -42,9 +89,12 @@ export default function Admin() {
         queryClient.invalidateQueries({ queryKey: getGetStatsQueryKey() });
         setFormState(INITIAL_FORM);
         setImagePreview("");
-        toast({ title: "Account created" });
+        toast({ title: "Listing created" });
       },
-      onError: () => toast({ title: "Failed to create account", variant: "destructive" })
+      onError: (err) => {
+        console.error("Create error:", err);
+        toast({ title: "Failed to create listing", variant: "destructive" });
+      }
     }
   });
 
@@ -55,9 +105,9 @@ export default function Admin() {
         setEditingId(null);
         setFormState(INITIAL_FORM);
         setImagePreview("");
-        toast({ title: "Account updated" });
+        toast({ title: "Listing updated" });
       },
-      onError: () => toast({ title: "Failed to update account", variant: "destructive" })
+      onError: () => toast({ title: "Failed to update listing", variant: "destructive" })
     }
   });
 
@@ -66,7 +116,7 @@ export default function Admin() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListAccountsQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetStatsQueryKey() });
-        toast({ title: "Account deleted" });
+        toast({ title: "Listing deleted" });
       }
     }
   });
@@ -81,14 +131,23 @@ export default function Admin() {
     reader.readAsDataURL(file);
   };
 
+  const toggleBadge = (badgeId: string) => {
+    setFormState((prev) => {
+      const current = prev.badges ?? [];
+      const next = current.includes(badgeId)
+        ? current.filter((b) => b !== badgeId)
+        : [...current, badgeId];
+      return { ...prev, badges: next };
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanedForm = {
+    const cleanedForm: FormState = {
       ...formState,
-      features: formState.features.filter((f) => f.trim() !== "")
+      features: formState.features.filter((f: string) => f.trim() !== ""),
     };
-
-    if (editingId) {
+    if (editingId !== null) {
       updateMut.mutate({ id: editingId, data: cleanedForm });
     } else {
       createMut.mutate({ data: cleanedForm });
@@ -101,12 +160,13 @@ export default function Admin() {
     setImagePreview(img);
     setFormState({
       title: acc.title,
-      description: acc.description || "",
+      description: acc.description ?? "",
       price: acc.price,
       tier: acc.tier,
       features: acc.features.length ? acc.features : [""],
-      memberSince: acc.memberSince || "",
-      imageUrl: img
+      memberSince: acc.memberSince ?? "",
+      imageUrl: img,
+      badges: (acc as Account & { badges?: string[] }).badges ?? [],
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -121,7 +181,7 @@ export default function Admin() {
     setFormState({ ...formState, features: [...formState.features, ""] });
 
   const removeFeature = (index: number) => {
-    const newF = formState.features.filter((_, i) => i !== index);
+    const newF = formState.features.filter((_: string, i: number) => i !== index);
     if (newF.length === 0) newF.push("");
     setFormState({ ...formState, features: newF });
   };
@@ -129,6 +189,8 @@ export default function Admin() {
   const toggleSold = (acc: Account) => {
     updateMut.mutate({ id: acc.id, data: { sold: !acc.sold } });
   };
+
+  const selectedBadges = formState.badges ?? [];
 
   return (
     <Layout>
@@ -141,15 +203,15 @@ export default function Admin() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
           {/* Form */}
           <div className="lg:col-span-2">
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sticky top-24">
+            <div className="bg-[#0a0a0a] border border-white/[0.07] rounded-2xl p-6 sticky top-24">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-base font-bold">
-                  {editingId ? "Edit Listing" : "New Listing"}
+                <h2 className="text-base font-semibold">
+                  {editingId !== null ? "Edit Listing" : "New Listing"}
                 </h2>
-                {editingId && (
+                {editingId !== null && (
                   <button
                     onClick={() => { setEditingId(null); setFormState(INITIAL_FORM); setImagePreview(""); }}
-                    className="text-xs bg-white/8 hover:bg-white/12 px-3 py-1.5 rounded-lg transition-colors"
+                    className="text-xs bg-white/[0.06] hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors"
                   >
                     Cancel
                   </button>
@@ -157,14 +219,12 @@ export default function Admin() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Image upload */}
+                {/* Image */}
                 <div>
-                  <label className="block text-xs font-semibold text-white/50 mb-2 tracking-wide uppercase">
-                    Card Image
-                  </label>
+                  <label className="block text-[11px] font-semibold text-white/40 mb-2 tracking-wider uppercase">Card Image</label>
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full aspect-video bg-white/[0.03] border border-dashed border-white/15 rounded-xl overflow-hidden cursor-pointer hover:border-[#5865f2]/60 transition-colors flex items-center justify-center relative"
+                    className="w-full aspect-video bg-white/[0.02] border border-dashed border-white/10 rounded-xl overflow-hidden cursor-pointer hover:border-[#5865f2]/50 transition-colors flex items-center justify-center relative"
                   >
                     {imagePreview ? (
                       <>
@@ -172,122 +232,133 @@ export default function Admin() {
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setImagePreview(""); setFormState((p) => ({ ...p, imageUrl: "" })); }}
-                          className="absolute top-2 right-2 bg-black/70 hover:bg-black rounded-full p-1"
+                          className="absolute top-2 right-2 bg-black/80 hover:bg-black rounded-full p-1"
                         >
-                          <X className="w-3.5 h-3.5 text-white" />
+                          <X className="w-3 h-3 text-white" />
                         </button>
                       </>
                     ) : (
-                      <div className="flex flex-col items-center gap-2 text-white/30">
-                        <ImagePlus className="w-7 h-7" />
-                        <span className="text-xs">Click to upload image</span>
+                      <div className="flex flex-col items-center gap-1.5 text-white/20">
+                        <ImagePlus className="w-6 h-6" />
+                        <span className="text-xs">Click to upload</span>
                       </div>
                     )}
                   </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleImageFile(file);
-                    }}
-                  />
+                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); }} />
                 </div>
 
+                {/* Title */}
                 <div>
-                  <label className="block text-xs font-semibold text-white/50 mb-1 tracking-wide uppercase">Title</label>
-                  <input
-                    required
-                    type="text"
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                  <label className="block text-[11px] font-semibold text-white/40 mb-1 tracking-wider uppercase">Title</label>
+                  <input required type="text" data-testid="input-title"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
                     value={formState.title}
                     onChange={(e) => setFormState({ ...formState, title: e.target.value })}
-                    data-testid="input-title"
                   />
                 </div>
 
+                {/* Description */}
                 <div>
-                  <label className="block text-xs font-semibold text-white/50 mb-1 tracking-wide uppercase">
-                    Description <span className="normal-case font-normal text-white/30">(emojis supported)</span>
+                  <label className="block text-[11px] font-semibold text-white/40 mb-1 tracking-wider uppercase">
+                    Description <span className="normal-case font-normal text-white/25">(emojis ok)</span>
                   </label>
-                  <textarea
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors h-24 resize-none"
-                    placeholder="e.g. 🔥 Ultra rare OG account with early badges..."
+                  <textarea data-testid="input-description"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors h-20 resize-none"
+                    placeholder="Describe the account..."
                     value={formState.description}
                     onChange={(e) => setFormState({ ...formState, description: e.target.value })}
-                    data-testid="input-description"
                   />
                 </div>
 
+                {/* Price + Tier */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-white/50 mb-1 tracking-wide uppercase">Price ($)</label>
-                    <input
-                      required
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      className="w-full bg-white/[0.04] border border-white/10 rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                    <label className="block text-[11px] font-semibold text-white/40 mb-1 tracking-wider uppercase">Price ($)</label>
+                    <input required type="number" min="0" step="0.01" data-testid="input-price"
+                      className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
                       value={formState.price}
                       onChange={(e) => setFormState({ ...formState, price: Number(e.target.value) })}
-                      data-testid="input-price"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-white/50 mb-1 tracking-wide uppercase">Tier</label>
-                    <select
-                      className="w-full bg-white/[0.04] border border-white/10 rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                    <label className="block text-[11px] font-semibold text-white/40 mb-1 tracking-wider uppercase">Tier</label>
+                    <select data-testid="select-tier"
+                      className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
                       value={formState.tier}
                       onChange={(e) => setFormState({ ...formState, tier: e.target.value })}
-                      data-testid="select-tier"
                     >
-                      <option value="common">Common</option>
-                      <option value="rare">Rare</option>
-                      <option value="og">OG</option>
-                      <option value="nitro">Nitro</option>
+                      {TIERS.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
+                {/* Year */}
                 <div>
-                  <label className="block text-xs font-semibold text-white/50 mb-1 tracking-wide uppercase">Est. Year</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 2016"
-                    className="w-full bg-white/[0.04] border border-white/10 rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
-                    value={formState.memberSince || ""}
+                  <label className="block text-[11px] font-semibold text-white/40 mb-1 tracking-wider uppercase">Est. Year</label>
+                  <input type="text" placeholder="e.g. 2016"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-3 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                    value={formState.memberSince ?? ""}
                     onChange={(e) => setFormState({ ...formState, memberSince: e.target.value })}
                   />
                 </div>
 
+                {/* Discord Badges picker */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/40 mb-2 tracking-wider uppercase">
+                    Discord Badges <span className="normal-case font-normal text-white/25">({selectedBadges.length} selected)</span>
+                  </label>
+                  <div className="bg-white/[0.02] border border-white/[0.06] rounded-xl p-3">
+                    <div className="grid grid-cols-6 gap-2">
+                      {ALL_BADGES.map((badge) => {
+                        const isSelected = selectedBadges.includes(badge.id);
+                        return (
+                          <button
+                            key={badge.id}
+                            type="button"
+                            title={badge.label}
+                            onClick={() => toggleBadge(badge.id)}
+                            className={`relative flex items-center justify-center w-full aspect-square rounded-lg transition-all ${
+                              isSelected
+                                ? "bg-[#5865f2]/20 ring-1 ring-[#5865f2]"
+                                : "bg-white/[0.03] hover:bg-white/[0.07]"
+                            }`}
+                          >
+                            <img
+                              src={`${BADGE_BASE}${badge.file}`}
+                              alt={badge.label}
+                              className="w-6 h-6 object-contain"
+                              onError={(e) => { (e.target as HTMLImageElement).style.opacity = "0.2"; }}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Features */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-white/50 tracking-wide uppercase">Features</label>
-                    <button
-                      type="button"
-                      onClick={addFeature}
-                      className="flex items-center gap-1 text-xs text-[#5865f2] hover:text-[#7983f5] transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add
+                    <label className="text-[11px] font-semibold text-white/40 tracking-wider uppercase">Features</label>
+                    <button type="button" onClick={addFeature}
+                      className="flex items-center gap-1 text-xs text-[#5865f2] hover:text-[#7983f5] transition-colors">
+                      <Plus className="w-3 h-3" /> Add
                     </button>
                   </div>
                   <div className="space-y-2">
-                    {formState.features.map((feat, i) => (
+                    {formState.features.map((feat: string, i: number) => (
                       <div key={i} className="flex gap-2">
-                        <input
-                          type="text"
-                          className="flex-1 bg-white/[0.04] border border-white/10 rounded-lg p-2.5 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                        <input type="text"
+                          className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg p-2.5 text-sm focus:border-[#5865f2] outline-none transition-colors"
                           placeholder={`Feature ${i + 1}`}
                           value={feat}
                           onChange={(e) => handleFeatureChange(i, e.target.value)}
                         />
-                        <button
-                          type="button"
-                          onClick={() => removeFeature(i)}
-                          className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg p-2.5"
-                        >
+                        <button type="button" onClick={() => removeFeature(i)}
+                          className="bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] rounded-lg p-2.5 transition-colors">
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -295,95 +366,73 @@ export default function Admin() {
                   </div>
                 </div>
 
-                <button
-                  type="submit"
+                <button type="submit"
                   disabled={createMut.isPending || updateMut.isPending}
                   data-testid="btn-submit"
-                  className="w-full bg-[#5865f2] hover:bg-[#4752c4] text-white font-semibold rounded-xl p-3.5 text-sm transition-colors mt-2 disabled:opacity-50"
+                  className="w-full bg-[#5865f2] hover:bg-[#4752c4] disabled:opacity-50 text-white font-semibold rounded-xl p-3.5 text-sm transition-colors mt-2"
                 >
                   {createMut.isPending || updateMut.isPending
                     ? "Saving..."
-                    : editingId
-                    ? "Save Changes"
-                    : "Add Listing"}
+                    : editingId !== null ? "Save Changes" : "Add Listing"}
                 </button>
               </form>
             </div>
           </div>
 
-          {/* Listings table */}
+          {/* Table */}
           <div className="lg:col-span-3">
-            <div className="border border-white/10 rounded-2xl overflow-hidden">
+            <div className="border border-white/[0.07] rounded-2xl overflow-hidden">
               <table className="w-full text-left text-sm">
-                <thead className="bg-white/[0.03] border-b border-white/10">
+                <thead className="bg-white/[0.03] border-b border-white/[0.07]">
                   <tr>
-                    <th className="p-4 font-semibold text-white/40 text-xs tracking-wide">Account</th>
-                    <th className="p-4 font-semibold text-white/40 text-xs tracking-wide">Price</th>
-                    <th className="p-4 font-semibold text-white/40 text-xs tracking-wide">Status</th>
-                    <th className="p-4 font-semibold text-white/40 text-xs tracking-wide text-right">Actions</th>
+                    <th className="p-4 text-[11px] font-semibold text-white/35 tracking-wider">Account</th>
+                    <th className="p-4 text-[11px] font-semibold text-white/35 tracking-wider">Price</th>
+                    <th className="p-4 text-[11px] font-semibold text-white/35 tracking-wider">Status</th>
+                    <th className="p-4 text-[11px] font-semibold text-white/35 tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-white/[0.04]">
                   {isLoading ? (
-                    <tr>
-                      <td colSpan={4} className="p-10 text-center text-white/25 text-sm">
-                        Loading...
-                      </td>
-                    </tr>
-                  ) : accounts?.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="p-10 text-center text-white/25 text-sm">
-                        No listings yet. Add one above.
-                      </td>
-                    </tr>
+                    <tr><td colSpan={4} className="p-10 text-center text-white/20 text-sm">Loading...</td></tr>
+                  ) : !accounts?.length ? (
+                    <tr><td colSpan={4} className="p-10 text-center text-white/20 text-sm">No listings yet.</td></tr>
                   ) : (
-                    accounts?.map((acc) => (
-                      <tr key={acc.id} data-testid={`row-account-${acc.id}`} className="hover:bg-white/[0.02] transition-colors">
+                    accounts.map((acc) => (
+                      <tr key={acc.id} data-testid={`row-account-${acc.id}`} className="hover:bg-white/[0.015] transition-colors">
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             {acc.imageUrl && (
-                              <img
-                                src={acc.imageUrl}
-                                alt={acc.title}
-                                className="w-10 h-10 rounded-lg object-cover bg-white/5 shrink-0"
-                              />
+                              <img src={acc.imageUrl} alt={acc.title}
+                                className="w-9 h-9 rounded-lg object-cover bg-white/5 shrink-0" />
                             )}
                             <div>
                               <div className="font-medium text-sm leading-snug">{acc.title}</div>
-                              <div className="text-xs text-white/35 mt-0.5 uppercase tracking-wide">
-                                {acc.tier} {acc.memberSince ? `· ${acc.memberSince}` : ""}
+                              <div className="text-[11px] text-white/30 mt-0.5 uppercase tracking-wide">
+                                {acc.tier}{acc.memberSince ? ` · ${acc.memberSince}` : ""}
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td className="p-4 font-mono text-sm">${acc.price}</td>
+                        <td className="p-4 font-mono text-sm text-white/80">${acc.price}</td>
                         <td className="p-4">
-                          <button
-                            onClick={() => toggleSold(acc)}
-                            className={`text-xs px-3 py-1.5 font-semibold rounded-full border transition-colors ${
+                          <button onClick={() => toggleSold(acc)}
+                            className={`text-xs px-3 py-1.5 font-medium rounded-full border transition-colors ${
                               acc.sold
-                                ? "border-red-500/40 text-red-400 bg-red-500/5"
-                                : "border-green-500/40 text-green-400 bg-green-500/5"
-                            }`}
-                          >
+                                ? "border-red-500/30 text-red-400/80 bg-red-500/[0.06]"
+                                : "border-green-500/30 text-green-400/80 bg-green-500/[0.06]"
+                            }`}>
                             {acc.sold ? "Sold" : "Active"}
                           </button>
                         </td>
                         <td className="p-4 text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => editAccount(acc)}
-                              className="p-2 border border-white/10 rounded-lg hover:bg-white hover:text-black hover:border-white transition-colors"
-                            >
+                            <button onClick={() => editAccount(acc)}
+                              className="p-2 border border-white/[0.08] rounded-lg hover:bg-white hover:text-black hover:border-white transition-colors">
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              onClick={() => {
-                                if (confirm("Permanently delete this listing?"))
-                                  deleteMut.mutate({ id: acc.id });
-                              }}
-                              className="p-2 border border-white/10 rounded-lg hover:bg-red-500 hover:border-red-500 hover:text-white transition-colors text-white/40"
-                            >
+                              onClick={() => { if (confirm("Delete this listing?")) deleteMut.mutate({ id: acc.id }); }}
+                              className="p-2 border border-white/[0.08] rounded-lg hover:bg-red-500 hover:border-red-500 hover:text-white transition-colors text-white/35">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>

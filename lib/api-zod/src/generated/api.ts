@@ -34,6 +34,7 @@ export const ListAccountsResponseItem = zod.object({
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
   "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
+  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge filenames to display on the card'),
   "createdAt": zod.string()
 })
 export const ListAccountsResponse = zod.array(ListAccountsResponseItem)
@@ -49,7 +50,8 @@ export const CreateAccountBody = zod.object({
   "tier": zod.string(),
   "features": zod.array(zod.string()),
   "memberSince": zod.string().optional(),
-  "imageUrl": zod.string().optional()
+  "imageUrl": zod.string().optional(),
+  "badges": zod.array(zod.string()).optional()
 })
 
 
@@ -70,6 +72,7 @@ export const GetAccountResponse = zod.object({
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
   "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
+  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge filenames to display on the card'),
   "createdAt": zod.string()
 })
 
@@ -89,7 +92,8 @@ export const UpdateAccountBody = zod.object({
   "features": zod.array(zod.string()).optional(),
   "sold": zod.boolean().optional(),
   "memberSince": zod.string().optional(),
-  "imageUrl": zod.string().optional()
+  "imageUrl": zod.string().optional(),
+  "badges": zod.array(zod.string()).optional()
 })
 
 export const UpdateAccountResponse = zod.object({
@@ -102,6 +106,7 @@ export const UpdateAccountResponse = zod.object({
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
   "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
+  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge filenames to display on the card'),
   "createdAt": zod.string()
 })
 

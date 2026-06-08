@@ -1,99 +1,146 @@
-import { Account } from "@workspace/api-client-react/src/generated/api.schemas";
-import { Check } from "lucide-react";
+import { Account } from "@workspace/api-client-react";
 
-const TIER_META: Record<string, { label: string; style: string }> = {
-  og: {
-    label: "OG",
-    style: "bg-white text-black font-bold text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-full",
-  },
-  rare: {
-    label: "RARE",
-    style: "bg-transparent text-white border border-white/60 font-bold text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-full",
-  },
-  nitro: {
-    label: "NITRO",
-    style: "bg-[#5865f2] text-white font-bold text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-full",
-  },
-  common: {
-    label: "COMMON",
-    style: "bg-white/10 text-white/60 font-bold text-[10px] tracking-widest uppercase px-2 py-0.5 rounded-full",
-  },
+const BADGE_BASE = "https://raw.githubusercontent.com/Fmasterpro27/Discord-badges/main/assets/profile_badges/";
+
+const BADGE_META: Record<string, { label: string; file: string }> = {
+  discordnitro:     { label: "Nitro",              file: "discordnitro.svg" },
+  earlysupporter:   { label: "Early Supporter",    file: "earlysupporter.png" },
+  discordpartner:   { label: "Partner",            file: "discordpartner.svg" },
+  discordstaff:     { label: "Staff",              file: "discordstaff.svg" },
+  certifiedmod:     { label: "Certified Mod",      file: "certifiedmod.svg" },
+  discordmod:       { label: "Moderator",          file: "discordmod.svg" },
+  activedeveloper:  { label: "Active Developer",   file: "activedeveloper.svg" },
+  discordbotdev:    { label: "Bot Developer",      file: "discordbotdev.svg" },
+  discordbughunter1:{ label: "Bug Hunter",         file: "discordbughunter1.svg" },
+  discordbughunter2:{ label: "Bug Hunter Gold",    file: "discordbughunter2.svg" },
+  hypesquadevents:  { label: "HypeSquad Events",   file: "hypesquadevents.svg" },
+  hypesquadbalance: { label: "HypeSquad Balance",  file: "hypesquadbalance.svg" },
+  hypesquadbravery: { label: "HypeSquad Bravery",  file: "hypesquadbravery.svg" },
+  hypesquadbrilliance: { label: "HypeSquad Brilliance", file: "hypesquadbrilliance.svg" },
+  discordlootbox:   { label: "Loot Box",           file: "discordlootbox.svg" },
+  orb:              { label: "Orb",                file: "orb.svg" },
+  quest:            { label: "Quest",              file: "quest.png" },
+  username:         { label: "Legacy Username",    file: "username.png" },
+};
+
+const TIER_STYLE: Record<string, string> = {
+  og:                  "bg-white text-black",
+  rare:                "bg-transparent text-white border border-white/60",
+  nitro:               "bg-[#5865f2] text-white",
+  early_supporter:     "bg-[#8954af] text-white",
+  hype_squad_events:   "bg-[#e98d28] text-white",
+  hype_squad_balance:  "bg-[#46a29f] text-white",
+  hype_squad_bravery:  "bg-[#e87082] text-white",
+  hype_squad_brilliance:"bg-[#9c5aef] text-white",
+  bug_hunter:          "bg-[#4fdc7c] text-black",
+  bug_hunter_gold:     "bg-[#f0b232] text-black",
+  partner:             "bg-[#3ba4d0] text-white",
+  staff:               "bg-[#5b99b8] text-white",
+  certified_mod:       "bg-[#47b784] text-white",
+  active_developer:    "bg-[#3d8a5e] text-white",
+  bot_developer:       "bg-[#4285f4] text-white",
+  connections:         "bg-white/10 text-white/70 border border-white/20",
+  common:              "bg-white/8 text-white/50 border border-white/15",
+};
+
+const TIER_LABEL: Record<string, string> = {
+  og: "OG", rare: "Rare", nitro: "Nitro", early_supporter: "Early Supporter",
+  hype_squad_events: "HypeSquad Events", hype_squad_balance: "HypeSquad Balance",
+  hype_squad_bravery: "HypeSquad Bravery", hype_squad_brilliance: "HypeSquad Brilliance",
+  bug_hunter: "Bug Hunter", bug_hunter_gold: "Bug Hunter Gold", partner: "Partner",
+  staff: "Discord Staff", certified_mod: "Certified Mod", active_developer: "Active Dev",
+  bot_developer: "Bot Developer", connections: "Connections", common: "Common",
 };
 
 export function AccountCard({ account }: { account: Account }) {
-  const tier = TIER_META[account.tier.toLowerCase()] ?? TIER_META.common;
+  const tierKey = account.tier.toLowerCase();
+  const tierStyle = TIER_STYLE[tierKey] ?? TIER_STYLE.common;
+  const tierLabel = TIER_LABEL[tierKey] ?? account.tier;
 
   return (
     <div
       data-testid={`card-account-${account.id}`}
-      className="shimmer-card bg-[#111] border border-white/10 rounded-2xl overflow-hidden flex flex-col h-full"
+      className="shimmer-card bg-[#0d0d0d] border border-white/[0.08] rounded-2xl overflow-hidden flex flex-col h-full"
     >
-      {/* Image area */}
-      <div className="relative w-full aspect-[16/9] bg-[#0d0d0d] overflow-hidden">
+      {/* Image */}
+      <div className="relative w-full aspect-[16/9] bg-[#080808] overflow-hidden">
         {account.imageUrl ? (
-          <img
-            src={account.imageUrl}
-            alt={account.title}
-            className="w-full h-full object-cover"
-          />
+          <img src={account.imageUrl} alt={account.title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-4xl font-black text-white/5 tracking-tighter select-none">
-              {account.tier.toUpperCase()}
+            <span className="text-5xl font-black text-white/[0.04] tracking-tighter select-none">
+              {tierLabel.toUpperCase()}
             </span>
           </div>
         )}
-        {/* Tier badge over image */}
         <div className="absolute top-3 left-3">
-          <span className={tier.style}>{tier.label}</span>
+          <span className={`${tierStyle} text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full`}>
+            {tierLabel}
+          </span>
         </div>
         {account.sold && (
-          <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-            <span className="text-white/60 font-bold tracking-widest text-sm uppercase">Sold Out</span>
+          <div className="absolute inset-0 bg-black/75 flex items-center justify-center">
+            <span className="text-white/50 font-bold tracking-widest text-sm uppercase">Sold Out</span>
           </div>
         )}
       </div>
 
-      {/* Card body */}
+      {/* Body */}
       <div className="flex flex-col flex-1 p-5">
         <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-base font-bold leading-snug">{account.title}</h3>
+          <h3 className="text-[15px] font-semibold leading-snug">{account.title}</h3>
           {account.memberSince && (
-            <span className="text-white/35 text-xs font-mono shrink-0 mt-0.5">
-              {account.memberSince}
-            </span>
+            <span className="text-white/30 text-[11px] font-mono shrink-0 mt-0.5">{account.memberSince}</span>
           )}
         </div>
 
         {account.description && (
-          <p className="text-white/50 text-sm mb-4 leading-relaxed">{account.description}</p>
+          <p className="text-white/45 text-sm mb-3 leading-relaxed">{account.description}</p>
         )}
 
+        {/* Discord badges */}
+        {account.badges && account.badges.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {account.badges.map((badgeId: string) => {
+              const meta = BADGE_META[badgeId];
+              if (!meta) return null;
+              return (
+                <img
+                  key={badgeId}
+                  src={`${BADGE_BASE}${meta.file}`}
+                  alt={meta.label}
+                  title={meta.label}
+                  className="w-5 h-5 object-contain"
+                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Features */}
         {account.features.length > 0 && (
           <ul className="space-y-1.5 mb-5 flex-1">
-            {account.features.map((f, i) => (
-              <li key={i} className="flex items-center gap-2 text-xs text-white/65">
-                <Check className="w-3 h-3 text-[#5865f2] shrink-0" />
+            {account.features.map((f: string, i: number) => (
+              <li key={i} className="flex items-center gap-2 text-xs text-white/55">
+                <span className="text-[#5865f2] text-base leading-none shrink-0">·</span>
                 <span>{f}</span>
               </li>
             ))}
           </ul>
         )}
 
-        <div className="mt-auto pt-4 border-t border-white/8">
-          <p className="text-white/35 text-[10px] font-bold tracking-widest uppercase mb-1">
-            Starting from
-          </p>
+        {/* Price + Buy */}
+        <div className="mt-auto pt-4 border-t border-white/[0.06]">
+          <p className="text-white/30 text-[10px] font-semibold tracking-widest uppercase mb-1">Starting from</p>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-2xl font-bold">
-              ${account.price.toLocaleString()}
-            </span>
+            <span className="text-2xl font-bold">${account.price.toLocaleString()}</span>
             <button
               disabled={account.sold}
               data-testid={`btn-buy-${account.id}`}
-              className={`shrink-0 px-5 py-2.5 rounded-xl text-xs font-bold tracking-wide transition-all ${
+              className={`shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all ${
                 account.sold
-                  ? "bg-white/8 text-white/25 cursor-not-allowed"
+                  ? "bg-white/5 text-white/20 cursor-not-allowed"
                   : "bg-white text-black shimmer-btn"
               }`}
             >
