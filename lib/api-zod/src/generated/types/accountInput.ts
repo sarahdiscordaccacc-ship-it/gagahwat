@@ -16,4 +16,5 @@ export interface AccountInput {
   imageUrl?: string;
   imageUrls?: string[];
   badges?: string[];
+  tag?: string;
 }

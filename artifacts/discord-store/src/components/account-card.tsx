@@ -54,10 +54,21 @@ const TIER_LABEL: Record<string, string> = {
   bot_developer: "Bot Developer", connections: "Connections", common: "Common",
 };
 
+function getTagStyle(tag: string): string {
+  const t = tag.toLowerCase();
+  if (t.includes("new")) return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+  if (t.includes("most") || t.includes("viewed")) return "bg-purple-500/10 text-purple-400 border-purple-500/20";
+  if (t.includes("hot") || t.includes("deal")) return "bg-orange-500/10 text-orange-400 border-orange-500/20";
+  if (t.includes("today") || t.includes("only")) return "bg-sky-500/10 text-sky-400 border-sky-500/20";
+  if (t.includes("limited") || t.includes("stock")) return "bg-red-500/10 text-red-400 border-red-500/20";
+  return "bg-white/5 text-white/55 border-white/10";
+}
+
 export function AccountCard({ account }: { account: Account }) {
   const tierKey = account.tier.toLowerCase();
   const tierStyle = TIER_STYLE[tierKey] ?? TIER_STYLE.common;
   const tierLabel = TIER_LABEL[tierKey] ?? account.tier;
+  const tag = (account as Account & { tag?: string | null }).tag;
 
   const images: string[] = (() => {
     const urls = (account as Account & { imageUrls?: string[] }).imageUrls;
@@ -73,10 +84,10 @@ export function AccountCard({ account }: { account: Account }) {
   return (
     <div
       data-testid={`card-account-${account.id}`}
-      className="shimmer-card bg-[#0d0d0d] border border-white/[0.08] rounded-2xl overflow-hidden flex flex-col h-full"
+      className="shimmer-card bg-card border border-card-border rounded-2xl overflow-hidden flex flex-col h-full"
     >
       {/* Image */}
-      <div className="relative w-full aspect-[16/9] bg-[#080808] overflow-hidden group">
+      <div className="relative w-full aspect-[16/9] bg-[#060609] overflow-hidden group">
         {currentImg ? (
           <img src={currentImg} alt={account.title} className="w-full h-full object-cover" />
         ) : (
@@ -87,7 +98,6 @@ export function AccountCard({ account }: { account: Account }) {
           </div>
         )}
 
-        {/* Image navigation arrows */}
         {hasMultiple && (
           <>
             <button
@@ -126,12 +136,12 @@ export function AccountCard({ account }: { account: Account }) {
         <div className="flex items-start justify-between gap-2 mb-2">
           <h3 className="text-[15px] font-semibold leading-snug">{account.title}</h3>
           {account.memberSince && (
-            <span className="text-white/30 text-[11px] font-mono shrink-0 mt-0.5">{account.memberSince}</span>
+            <span className="text-white/25 text-[11px] font-mono shrink-0 mt-0.5">{account.memberSince}</span>
           )}
         </div>
 
         {account.description && (
-          <p className="text-white/45 text-sm mb-3 leading-relaxed">{account.description}</p>
+          <p className="text-white/40 text-sm mb-3 leading-relaxed">{account.description}</p>
         )}
 
         {/* Discord badges */}
@@ -156,9 +166,9 @@ export function AccountCard({ account }: { account: Account }) {
 
         {/* Features */}
         {account.features.length > 0 && (
-          <ul className="space-y-1.5 mb-5 flex-1">
+          <ul className="space-y-1.5 mb-4 flex-1">
             {account.features.map((f: string, i: number) => (
-              <li key={i} className="flex items-center gap-2 text-xs text-white/55">
+              <li key={i} className="flex items-center gap-2 text-xs text-white/50">
                 <span className="text-[#5865f2] text-base leading-none shrink-0">·</span>
                 <span>{f}</span>
               </li>
@@ -166,9 +176,19 @@ export function AccountCard({ account }: { account: Account }) {
           </ul>
         )}
 
+        {/* Tag */}
+        {tag && (
+          <div className="mb-4">
+            <span className={`inline-flex items-center gap-1.5 border text-[11px] font-semibold px-2.5 py-1 rounded-lg ${getTagStyle(tag)}`}>
+              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+              {tag}
+            </span>
+          </div>
+        )}
+
         {/* Price + Buy */}
-        <div className="mt-auto pt-4 border-t border-white/[0.06]">
-          <p className="text-white/30 text-[10px] font-semibold tracking-widest uppercase mb-1">Starting from</p>
+        <div className="mt-auto pt-4 border-t border-white/[0.05]">
+          <p className="text-white/25 text-[10px] font-semibold tracking-widest uppercase mb-1">Starting from</p>
           <div className="flex items-center justify-between gap-3">
             <span className="text-2xl font-bold">${account.price.toLocaleString()}</span>
             <button
@@ -177,7 +197,7 @@ export function AccountCard({ account }: { account: Account }) {
               className={`shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all ${
                 account.sold
                   ? "bg-white/5 text-white/20 cursor-not-allowed"
-                  : "bg-white text-black shimmer-btn"
+                  : "bg-white text-black shimmer-btn hover:bg-white/90"
               }`}
             >
               {account.sold ? "Sold Out" : "Purchase"}

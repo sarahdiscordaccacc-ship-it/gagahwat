@@ -30,5 +30,10 @@ export interface Account {
   imageUrls?: string[];
   /** Array of Discord badge IDs to display on the card */
   badges?: string[];
+  /**
+     * Promotional tag e.g. NEW!, Most Viewed, Today
+     * @nullable
+     */
+  tag?: string | null;
   createdAt: string;
 }

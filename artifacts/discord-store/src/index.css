@@ -156,6 +156,45 @@
   }
 }
 
+/* Snow particles */
+.snow-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.snow-particle {
+  position: absolute;
+  top: -6px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.drift-right {
+  animation: snowfall-r linear infinite;
+}
+
+.drift-left {
+  animation: snowfall-l linear infinite;
+}
+
+@keyframes snowfall-r {
+  0%   { transform: translateY(-8px) translateX(0px); opacity: 0; }
+  6%   { opacity: 1; }
+  94%  { opacity: 0.45; }
+  100% { transform: translateY(100vh) translateX(22px); opacity: 0; }
+}
+
+@keyframes snowfall-l {
+  0%   { transform: translateY(-8px) translateX(0px); opacity: 0; }
+  6%   { opacity: 1; }
+  94%  { opacity: 0.45; }
+  100% { transform: translateY(100vh) translateX(-22px); opacity: 0; }
+}
+
 @keyframes float {
   0% { transform: translateY(0px); }
   50% { transform: translateY(-14px); }

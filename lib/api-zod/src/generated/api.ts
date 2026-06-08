@@ -36,6 +36,7 @@ export const ListAccountsResponseItem = zod.object({
   "imageUrl": zod.string().nullish().describe('Primary image URL (legacy)'),
   "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
   "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
+  "tag": zod.string().nullish().describe('Promotional tag e.g. NEW!, Most Viewed, Today'),
   "createdAt": zod.string()
 })
 export const ListAccountsResponse = zod.array(ListAccountsResponseItem)
@@ -53,7 +54,8 @@ export const CreateAccountBody = zod.object({
   "memberSince": zod.string().optional(),
   "imageUrl": zod.string().optional(),
   "imageUrls": zod.array(zod.string()).optional(),
-  "badges": zod.array(zod.string()).optional()
+  "badges": zod.array(zod.string()).optional(),
+  "tag": zod.string().optional()
 })
 
 
@@ -76,6 +78,7 @@ export const GetAccountResponse = zod.object({
   "imageUrl": zod.string().nullish().describe('Primary image URL (legacy)'),
   "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
   "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
+  "tag": zod.string().nullish().describe('Promotional tag e.g. NEW!, Most Viewed, Today'),
   "createdAt": zod.string()
 })
 
@@ -97,7 +100,8 @@ export const UpdateAccountBody = zod.object({
   "memberSince": zod.string().optional(),
   "imageUrl": zod.string().optional(),
   "imageUrls": zod.array(zod.string()).optional(),
-  "badges": zod.array(zod.string()).optional()
+  "badges": zod.array(zod.string()).optional(),
+  "tag": zod.string().optional()
 })
 
 export const UpdateAccountResponse = zod.object({
@@ -112,6 +116,7 @@ export const UpdateAccountResponse = zod.object({
   "imageUrl": zod.string().nullish().describe('Primary image URL (legacy)'),
   "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
   "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
+  "tag": zod.string().nullish().describe('Promotional tag e.g. NEW!, Most Viewed, Today'),
   "createdAt": zod.string()
 })
 

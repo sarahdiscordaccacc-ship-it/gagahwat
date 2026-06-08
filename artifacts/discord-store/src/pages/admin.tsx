@@ -57,7 +57,9 @@ const TIERS = [
   { value: "connections",         label: "Connections" },
 ];
 
-type FormState = AccountInput & { imageUrl?: string; badges?: string[] };
+const PRESET_TAGS = ["NEW!", "Most Viewed", "Hot Deal", "Today Only", "Limited Stock"];
+
+type FormState = AccountInput & { imageUrl?: string; badges?: string[]; tag?: string };
 
 const INITIAL_FORM: FormState = {
   title: "",
@@ -68,6 +70,7 @@ const INITIAL_FORM: FormState = {
   memberSince: "",
   imageUrl: "",
   badges: [],
+  tag: "",
 };
 
 export default function Admin() {
@@ -167,6 +170,7 @@ export default function Admin() {
       memberSince: acc.memberSince ?? "",
       imageUrl: img,
       badges: (acc as Account & { badges?: string[] }).badges ?? [],
+      tag: (acc as Account & { tag?: string | null }).tag ?? "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -337,6 +341,36 @@ export default function Admin() {
                       })}
                     </div>
                   </div>
+                </div>
+
+                {/* Tag */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/40 mb-2 tracking-wider uppercase">
+                    Promo Tag <span className="normal-case font-normal text-white/25">(optional)</span>
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {PRESET_TAGS.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setFormState((p) => ({ ...p, tag: p.tag === t ? "" : t }))}
+                        className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${
+                          formState.tag === t
+                            ? "bg-[#5865f2]/20 border-[#5865f2]/50 text-white"
+                            : "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white"
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Or type a custom tag…"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-2.5 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                    value={formState.tag ?? ""}
+                    onChange={(e) => setFormState({ ...formState, tag: e.target.value })}
+                  />
                 </div>
 
                 {/* Features */}

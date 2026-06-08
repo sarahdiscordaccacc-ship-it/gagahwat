@@ -189,6 +189,9 @@ components:
           items:
             type: string
           description: "Array of Discord badge IDs to display on the card"
+        tag:
+          type: ["string", "null"]
+          description: "Promotional tag e.g. NEW!, Most Viewed, Today"
         createdAt:
           type: string
 
@@ -220,6 +223,8 @@ components:
           type: array
           items:
             type: string
+        tag:
+          type: string
 
     AccountUpdate:
       type: object
@@ -250,6 +255,8 @@ components:
           type: array
           items:
             type: string
+        tag:
+          type: string
 
     StoreStats:
       type: object

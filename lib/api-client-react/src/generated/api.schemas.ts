@@ -33,6 +33,11 @@ export interface Account {
   imageUrls?: string[];
   /** Array of Discord badge IDs to display on the card */
   badges?: string[];
+  /**
+     * Promotional tag e.g. NEW!, Most Viewed, Today
+     * @nullable
+     */
+  tag?: string | null;
   createdAt: string;
 }
 
@@ -46,6 +51,7 @@ export interface AccountInput {
   imageUrl?: string;
   imageUrls?: string[];
   badges?: string[];
+  tag?: string;
 }
 
 export interface AccountUpdate {
@@ -59,6 +65,7 @@ export interface AccountUpdate {
   imageUrl?: string;
   imageUrls?: string[];
   badges?: string[];
+  tag?: string;
 }
 
 export interface StoreStats {

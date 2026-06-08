@@ -42,6 +42,7 @@ router.post("/accounts", async (req, res) => {
       imageUrl: body.data.imageUrl,
       imageUrls: body.data.imageUrls ?? [],
       badges: body.data.badges ?? [],
+      tag: body.data.tag ?? null,
     })
     .returning();
 
@@ -88,6 +89,7 @@ router.patch("/accounts/:id", async (req, res) => {
   if (body.data.imageUrl !== undefined) updateData.imageUrl = body.data.imageUrl;
   if (body.data.imageUrls !== undefined) updateData.imageUrls = body.data.imageUrls;
   if (body.data.badges !== undefined) updateData.badges = body.data.badges;
+  if (body.data.tag !== undefined) updateData.tag = body.data.tag;
 
   const [account] = await db
     .update(accountsTable)
@@ -133,6 +135,7 @@ function formatAccount(a: typeof accountsTable.$inferSelect) {
     imageUrl: a.imageUrl ?? null,
     imageUrls: a.imageUrls ?? [],
     badges: a.badges ?? [],
+    tag: a.tag ?? null,
     createdAt: a.createdAt.toISOString(),
   };
 }

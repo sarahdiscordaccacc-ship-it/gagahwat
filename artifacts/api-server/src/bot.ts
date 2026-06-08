@@ -52,6 +52,14 @@ const BADGES = [
   { id: "username",             label: "Legacy Username" },
 ];
 
+const PRESET_TAGS = [
+  "NEW!",
+  "Most Viewed",
+  "Hot Deal",
+  "Today Only",
+  "Limited Stock",
+];
+
 type Step =
   | "title"
   | "description"
@@ -59,6 +67,7 @@ type Step =
   | "tier"
   | "badges"
   | "memberSince"
+  | "tag"
   | "features"
   | "images"
   | "primaryImage"
@@ -72,6 +81,7 @@ interface ConvState {
   tier?: string;
   badges?: string[];
   memberSince?: string;
+  tag?: string;
   features?: string[];
   images?: string[];
 }
@@ -186,6 +196,23 @@ async function handleStep(msg: Message, s: ConvState): Promise<void> {
 
     case "memberSince": {
       s.memberSince = text.toLowerCase() === "skip" ? undefined : text;
+      s.step = "tag";
+      const tagMenu = PRESET_TAGS.map((t, i) => `\`${i + 1}\` ${t}`).join("  |  ");
+      await msg.reply(
+        `**Add a promo tag?** _(enter number or type custom text, or \`none\`)_\n${tagMenu}`
+      );
+      break;
+    }
+
+    case "tag": {
+      if (text.toLowerCase() === "none") {
+        s.tag = undefined;
+      } else {
+        const idx = parseInt(text) - 1;
+        s.tag = (!isNaN(idx) && idx >= 0 && idx < PRESET_TAGS.length)
+          ? PRESET_TAGS[idx]
+          : text;
+      }
       s.step = "features";
       s.features = [];
       await msg.reply(
@@ -271,6 +298,7 @@ async function handleStep(msg: Message, s: ConvState): Promise<void> {
             imageUrl: (s.images ?? [])[0] ?? null,
             imageUrls: s.images ?? [],
             badges: s.badges ?? [],
+            tag: s.tag ?? null,
           })
           .returning();
         sessions.delete(msg.author.id);
@@ -376,6 +404,25 @@ export async function startBot(): Promise<void> {
           break;
         }
 
+        case /^!tag\s+\d+/.test(text): {
+          const parts = text.trim().split(/\s+/);
+          const id = parseInt(parts[1]!);
+          const tagText = parts.slice(2).join(" ").trim() || null;
+          const [acc] = await db
+            .update(accountsTable)
+            .set({ tag: tagText })
+            .where(eq(accountsTable.id, id))
+            .returning();
+          await msg.reply(
+            acc
+              ? tagText
+                ? `🏷️ Tag **"${tagText}"** set on #${id} **${acc.title}**.`
+                : `✅ Tag removed from #${id} **${acc.title}**.`
+              : `❌ Account #${id} not found.`
+          );
+          break;
+        }
+
         case text === "!help": {
           await msg.reply(
             [
@@ -384,6 +431,8 @@ export async function startBot(): Promise<void> {
               "`!list` — List all listings with IDs",
               "`!sold <id>` — Mark a listing as sold",
               "`!delete <id>` — Permanently delete a listing",
+              "`!tag <id> <text>` — Set a promo tag on a listing",
+              "`!tag <id>` — Remove a tag from a listing",
             ].join("\n")
           );
           break;

@@ -17,4 +17,5 @@ export interface AccountUpdate {
   imageUrl?: string;
   imageUrls?: string[];
   badges?: string[];
+  tag?: string;
 }
