@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { ReactNode } from "react";
-import logoImg from "@assets/image_1780922754100.png";
+import newLogoImg from "@assets/a4a9d3fc-56f9-4d64-be54-9a428011e2a1_1780927457037.jpg";
 import { Snow } from "./snow";
 
 function DiscordIcon({ size = 16 }: { size?: number }) {
@@ -13,27 +13,31 @@ function DiscordIcon({ size = 16 }: { size?: number }) {
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-[#5865f2] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-background text-foreground selection:bg-white selection:text-black flex flex-col">
       <Snow />
 
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 w-full border-b border-white/[0.06] bg-[#07080d]/85 backdrop-blur-xl">
-        <div className="mx-auto px-5 h-14 flex items-center max-w-7xl gap-6">
+      <nav className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-black/85 backdrop-blur-xl">
+        <div className="mx-auto px-5 h-14 flex items-center max-w-6xl gap-6">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <img src={logoImg} alt="WumpStore" className="w-7 h-7 object-contain" />
-            <span className="text-[15px] font-bold tracking-tight">
-              Wump<span className="text-[#5865f2]">Store</span>
+          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+            <img
+              src={newLogoImg}
+              alt="WumpStore"
+              className="w-8 h-8 object-cover rounded-full"
+            />
+            <span className="text-[15px] font-bold tracking-tight text-white">
+              WumpStore
             </span>
           </Link>
 
           {/* Nav links */}
           <div className="flex items-center gap-0.5 flex-1">
-            <Link href="/" className="text-white/50 hover:text-white text-[13px] font-medium px-3 py-1.5 rounded-lg hover:bg-white/[0.05] transition-all">
+            <Link href="/" className="text-white/45 hover:text-white text-[13px] font-medium px-3 py-1.5 rounded-lg hover:bg-white/[0.05] transition-all duration-200">
               Home
             </Link>
-            <Link href="/shop" className="text-white/50 hover:text-white text-[13px] font-medium px-3 py-1.5 rounded-lg hover:bg-white/[0.05] transition-all">
+            <Link href="/shop" className="text-white/45 hover:text-white text-[13px] font-medium px-3 py-1.5 rounded-lg hover:bg-white/[0.05] transition-all duration-200">
               Shop
             </Link>
           </div>
@@ -41,17 +45,17 @@ export function Layout({ children }: { children: ReactNode }) {
           {/* Right side */}
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href="https://discord.gg/WumpStore"
+              href="https://discord.gg/WumpusStore"
               target="_blank"
               rel="noopener noreferrer"
               title="Discord"
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-white/40 hover:text-[#5865f2] hover:bg-[#5865f2]/10 transition-all"
+              className="flex items-center justify-center w-8 h-8 rounded-lg text-white/35 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
             >
               <DiscordIcon size={15} />
             </a>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-1.5 bg-[#5865f2] hover:bg-[#4752c4] text-white text-[13px] font-semibold px-4 py-1.5 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#5865f2] hover:bg-[#4752c4] text-white text-[13px] font-semibold px-4 py-1.5 rounded-lg transition-all duration-200"
             >
               Browse
             </Link>
@@ -63,12 +67,12 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="relative z-10 border-t border-white/[0.06] py-8 mt-auto">
-        <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-white/25 text-sm max-w-7xl">
-          <p>© {new Date().getFullYear()} WumpStore</p>
+      <footer className="relative z-10 border-t border-white/[0.06] py-6 mt-auto">
+        <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-white/20 text-sm max-w-6xl">
+          <p>developed by <span className="text-white/35">@deedoj</span> known as <span className="text-white/35">dogsushi</span></p>
           <div className="flex items-center gap-5">
-            <a href="https://discord.gg/WumpStore" target="_blank" rel="noopener noreferrer" className="hover:text-white/60 transition-colors">Discord</a>
-            <a href="https://t.me/WumpStore" target="_blank" rel="noopener noreferrer" className="hover:text-white/60 transition-colors">Telegram</a>
+            <a href="https://discord.gg/WumpusStore" target="_blank" rel="noopener noreferrer" className="hover:text-white/50 transition-colors duration-200">Discord</a>
+            <a href="https://t.me/WumpusStore" target="_blank" rel="noopener noreferrer" className="hover:text-white/50 transition-colors duration-200">Telegram</a>
           </div>
         </div>
       </footer>

@@ -169,7 +169,7 @@ export function AccountCard({ account }: { account: Account }) {
           <ul className="space-y-1.5 mb-4 flex-1">
             {account.features.map((f: string, i: number) => (
               <li key={i} className="flex items-center gap-2 text-xs text-white/50">
-                <span className="text-[#5865f2] text-base leading-none shrink-0">·</span>
+                <span className="text-white/25 text-base leading-none shrink-0">·</span>
                 <span>{f}</span>
               </li>
             ))}

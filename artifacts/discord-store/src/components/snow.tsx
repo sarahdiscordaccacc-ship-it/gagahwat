@@ -11,14 +11,20 @@ interface Particle {
 
 export function Snow() {
   const particles = useMemo<Particle[]>(() => {
-    return Array.from({ length: 55 }, (_, i) => ({
-      id: i,
-      left: (i * 1.85 + Math.sin(i * 2.3) * 30 + 50) % 100,
-      delay: (i * 0.41) % 20,
-      duration: 14 + (i * 0.53) % 16,
-      size: 1 + (i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 1.5),
-      drift: i % 2 === 0 ? 1 : -1,
-    }));
+    return Array.from({ length: 60 }, (_, i) => {
+      const duration = 14 + (i * 0.53) % 16;
+      // Negative delay = start mid-animation, so particles are already on screen
+      const startFraction = (i * 0.71 + 0.05) % 1.0;
+      const delay = -(duration * startFraction);
+      return {
+        id: i,
+        left: (i * 1.85 + Math.sin(i * 2.3) * 30 + 50) % 100,
+        delay,
+        duration,
+        size: 1 + (i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 1.5),
+        drift: i % 2 === 0 ? 1 : -1,
+      };
+    });
   }, []);
 
   return (
