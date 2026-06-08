@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Discord Account Store"
+version = "1.0.0"
+id = "artifacts/discord-store"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25256
+
+[services.development]
+run = "pnpm --filter @workspace/discord-store run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/discord-store", "run", "build" ]
+publicDir = "artifacts/discord-store/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25256"
+BASE_PATH = "/"

@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Discord Account Store API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: accounts
+    description: Discord account listings
+  - name: stats
+    description: Store statistics
 paths:
   /healthz:
     get:
@@ -24,6 +28,120 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all accounts for sale
+      parameters:
+        - in: query
+          name: tier
+          schema:
+            type: string
+          required: false
+          description: Filter by tier
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create a new account listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get a single account listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAccount
+      tags: [accounts]
+      summary: Update an account listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAccount
+      tags: [accounts]
+      summary: Delete an account listing
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get store statistics
+      responses:
+        "200":
+          description: Store stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +152,81 @@ components:
       required:
         - status
 
+    Account:
+      type: object
+      required: [id, title, price, tier, features, sold, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        tier:
+          type: string
+          description: "Account tier: og, rare, common, nitro"
+        features:
+          type: array
+          items:
+            type: string
+        sold:
+          type: boolean
+        memberSince:
+          type: ["string", "null"]
+          description: "Year account was created, e.g. 2016"
+        createdAt:
+          type: string
+
+    AccountInput:
+      type: object
+      required: [title, price, tier, features]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        tier:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        memberSince:
+          type: string
+
+    AccountUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        tier:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        sold:
+          type: boolean
+        memberSince:
+          type: string
+
+    StoreStats:
+      type: object
+      required: [totalBuyers, rating, totalAccounts, availableAccounts]
+      properties:
+        totalBuyers:
+          type: integer
+        rating:
+          type: number
+        totalAccounts:
+          type: integer
+        availableAccounts:
+          type: integer
