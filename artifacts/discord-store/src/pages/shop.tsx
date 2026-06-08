@@ -5,70 +5,63 @@ import { useListAccounts } from "@workspace/api-client-react";
 import { getListAccountsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const TIERS = ["ALL", "OG", "RARE", "COMMON", "NITRO"];
+const TIERS = ["All", "OG", "Rare", "Common", "Nitro"];
 
 export default function Shop() {
-  const [activeTier, setActiveTier] = useState<string>("ALL");
-  
-  const queryParams = activeTier === "ALL" ? undefined : { tier: activeTier.toLowerCase() };
-  
+  const [activeTier, setActiveTier] = useState<string>("All");
+
+  const queryParams = activeTier === "All" ? undefined : { tier: activeTier.toLowerCase() };
+
   const { data: accounts, isLoading } = useListAccounts(queryParams, {
     query: { queryKey: getListAccountsQueryKey(queryParams) }
   });
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-16">
-        <header className="mb-16 border-b border-white/10 pb-16">
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter mb-6">VAULT</h1>
-          <p className="text-white/50 text-lg max-w-xl">
-            Browse our complete collection of verified, premium Discord accounts. 
-            Inventory updates daily. All sales final.
+      <div className="container mx-auto px-6 py-16 max-w-7xl">
+        <header className="mb-14">
+          <p className="text-[#5865f2] text-xs font-bold tracking-widest uppercase mb-2">Full inventory</p>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Account Vault</h1>
+          <p className="text-white/45 text-base max-w-xl leading-relaxed">
+            Verified, premium Discord accounts. Inventory updates daily. All sales final.
           </p>
         </header>
 
-        <div className="flex flex-col md:flex-row gap-12 items-start">
-          <aside className="w-full md:w-64 shrink-0 md:sticky md:top-24">
-            <h3 className="text-xs font-bold tracking-widest uppercase text-white/40 mb-6">Filter by Tier</h3>
-            <div className="flex md:flex-col gap-2 overflow-x-auto pb-4 md:pb-0 scrollbar-none">
-              {TIERS.map((tier) => (
-                <button
-                  key={tier}
-                  onClick={() => setActiveTier(tier)}
-                  className={`px-6 py-3 text-xs font-bold tracking-widest uppercase whitespace-nowrap text-left border transition-all ${
-                    activeTier === tier
-                      ? "bg-white text-black border-white"
-                      : "bg-transparent text-white/50 border-white/10 hover:border-white/30 hover:text-white"
-                  }`}
-                >
-                  {tier}
-                </button>
-              ))}
-            </div>
-          </aside>
-
-          <main className="flex-1 w-full">
-            {isLoading ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-[450px] w-full bg-[#111]" />
-                ))}
-              </div>
-            ) : accounts && accounts.length > 0 ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {accounts.map((account) => (
-                  <AccountCard key={account.id} account={account} />
-                ))}
-              </div>
-            ) : (
-              <div className="py-32 text-center border border-white/10 bg-[#0a0a0a]">
-                <p className="text-white/40 font-mono text-sm uppercase tracking-widest">
-                  NO ACCOUNTS FOUND IN THIS CATEGORY.
-                </p>
-              </div>
-            )}
-          </main>
+        {/* Tier filter pills */}
+        <div className="flex gap-2 flex-wrap mb-12">
+          {TIERS.map((tier) => (
+            <button
+              key={tier}
+              data-testid={`filter-tier-${tier}`}
+              onClick={() => setActiveTier(tier)}
+              className={`px-5 py-2 rounded-full text-sm font-medium tracking-wide transition-all ${
+                activeTier === tier
+                  ? "bg-[#5865f2] text-white border border-[#5865f2]"
+                  : "bg-white/5 text-white/55 border border-white/10 hover:border-white/25 hover:text-white"
+              }`}
+            >
+              {tier}
+            </button>
+          ))}
         </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <Skeleton key={i} className="h-[440px] w-full bg-white/5 rounded-2xl" />
+            ))}
+          </div>
+        ) : accounts && accounts.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {accounts.map((account) => (
+              <AccountCard key={account.id} account={account} />
+            ))}
+          </div>
+        ) : (
+          <div className="py-32 text-center border border-white/8 rounded-2xl bg-white/[0.02]">
+            <p className="text-white/35 text-sm font-medium">No accounts found in this category.</p>
+          </div>
+        )}
       </div>
     </Layout>
   );

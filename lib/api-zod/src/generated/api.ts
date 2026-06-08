@@ -33,6 +33,7 @@ export const ListAccountsResponseItem = zod.object({
   "features": zod.array(zod.string()),
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
+  "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
   "createdAt": zod.string()
 })
 export const ListAccountsResponse = zod.array(ListAccountsResponseItem)
@@ -47,7 +48,8 @@ export const CreateAccountBody = zod.object({
   "price": zod.number(),
   "tier": zod.string(),
   "features": zod.array(zod.string()),
-  "memberSince": zod.string().optional()
+  "memberSince": zod.string().optional(),
+  "imageUrl": zod.string().optional()
 })
 
 
@@ -67,6 +69,7 @@ export const GetAccountResponse = zod.object({
   "features": zod.array(zod.string()),
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
+  "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
   "createdAt": zod.string()
 })
 
@@ -85,7 +88,8 @@ export const UpdateAccountBody = zod.object({
   "tier": zod.string().optional(),
   "features": zod.array(zod.string()).optional(),
   "sold": zod.boolean().optional(),
-  "memberSince": zod.string().optional()
+  "memberSince": zod.string().optional(),
+  "imageUrl": zod.string().optional()
 })
 
 export const UpdateAccountResponse = zod.object({
@@ -97,6 +101,7 @@ export const UpdateAccountResponse = zod.object({
   "features": zod.array(zod.string()),
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
+  "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
   "createdAt": zod.string()
 })
 

@@ -21,5 +21,10 @@ export interface Account {
      * @nullable
      */
   memberSince?: string | null;
+  /**
+     * Base64 data URL or image URL for the account card
+     * @nullable
+     */
+  imageUrl?: string | null;
   createdAt: string;
 }

@@ -14,4 +14,5 @@ export interface AccountUpdate {
   features?: string[];
   sold?: boolean;
   memberSince?: string;
+  imageUrl?: string;
 }

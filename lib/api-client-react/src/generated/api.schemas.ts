@@ -24,6 +24,11 @@ export interface Account {
      * @nullable
      */
   memberSince?: string | null;
+  /**
+     * Base64 data URL or image URL for the account card
+     * @nullable
+     */
+  imageUrl?: string | null;
   createdAt: string;
 }
 
@@ -34,6 +39,7 @@ export interface AccountInput {
   tier: string;
   features: string[];
   memberSince?: string;
+  imageUrl?: string;
 }
 
 export interface AccountUpdate {
@@ -44,6 +50,7 @@ export interface AccountUpdate {
   features?: string[];
   sold?: boolean;
   memberSince?: string;
+  imageUrl?: string;
 }
 
 export interface StoreStats {

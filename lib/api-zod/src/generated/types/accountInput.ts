@@ -13,4 +13,5 @@ export interface AccountInput {
   tier: string;
   features: string[];
   memberSince?: string;
+  imageUrl?: string;
 }

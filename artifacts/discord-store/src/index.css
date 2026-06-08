@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -77,56 +77,56 @@
   --elevate-1: rgba(255,255,255, .03);
   --elevate-2: rgba(255,255,255, .08);
 
-  --background: 0 0% 0%;
-  --foreground: 0 0% 100%;
+  --background: 0 0% 3%;
+  --foreground: 0 0% 97%;
 
-  --border: 0 0% 12%;
+  --border: 0 0% 14%;
 
-  --card: 0 0% 6%;
-  --card-foreground: 0 0% 100%;
-  --card-border: 0 0% 15%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 97%;
+  --card-border: 0 0% 16%;
 
-  --popover: 0 0% 4%;
-  --popover-foreground: 0 0% 100%;
-  --popover-border: 0 0% 15%;
+  --popover: 0 0% 5%;
+  --popover-foreground: 0 0% 97%;
+  --popover-border: 0 0% 16%;
 
-  --primary: 0 0% 100%;
-  --primary-foreground: 0 0% 0%;
+  --primary: 235 86% 65%;
+  --primary-foreground: 0 0% 100%;
 
   --secondary: 0 0% 10%;
-  --secondary-foreground: 0 0% 100%;
+  --secondary-foreground: 0 0% 97%;
 
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 60%;
+  --muted: 0 0% 13%;
+  --muted-foreground: 0 0% 55%;
 
-  --accent: 0 0% 15%;
+  --accent: 235 86% 65%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 100% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 0 0% 15%;
-  --ring: 0 0% 100%;
-  
+  --input: 0 0% 14%;
+  --ring: 235 86% 65%;
+
   --chart-1: 0 0% 80%;
   --chart-2: 0 0% 60%;
   --chart-3: 0 0% 40%;
   --chart-4: 0 0% 20%;
   --chart-5: 0 0% 10%;
 
-  --app-font-sans: 'Inter', sans-serif;
+  --app-font-sans: 'Space Grotesk', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
-  --radius: 0;
-  
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.05);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.05);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 100% / 0.05), 0px 1px 2px -1px hsl(0 0% 100% / 0.05);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 100% / 0.05), 0px 1px 2px -1px hsl(0 0% 100% / 0.05);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 100% / 0.05), 0px 2px 4px -1px hsl(0 0% 100% / 0.05);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 100% / 0.05), 0px 4px 6px -1px hsl(0 0% 100% / 0.05);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 100% / 0.05), 0px 8px 10px -1px hsl(0 0% 100% / 0.05);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 100% / 0.05);
+  --radius: 14px;
+
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.04);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.04);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 100% / 0.04), 0px 1px 2px -1px hsl(0 0% 100% / 0.04);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 100% / 0.04), 0px 1px 2px -1px hsl(0 0% 100% / 0.04);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 100% / 0.04), 0px 2px 4px -1px hsl(0 0% 100% / 0.04);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 100% / 0.04), 0px 4px 6px -1px hsl(0 0% 100% / 0.04);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 100% / 0.04), 0px 8px 10px -1px hsl(0 0% 100% / 0.04);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 100% / 0.04);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -158,11 +158,11 @@
 
 @keyframes float {
   0% { transform: translateY(0px); }
-  50% { transform: translateY(-15px); }
+  50% { transform: translateY(-14px); }
   100% { transform: translateY(0px); }
 }
 .animate-float {
-  animation: float 6s ease-in-out infinite;
+  animation: float 5s ease-in-out infinite;
 }
 
 @keyframes shimmer-sweep {
@@ -170,6 +170,7 @@
   100% { transform: translateX(250%) skewX(-20deg); }
 }
 
+/* Slower shine on buttons — 1.4s */
 .shimmer-btn {
   position: relative;
   overflow: hidden;
@@ -181,53 +182,37 @@
   left: 0;
   width: 50%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
   transform: translateX(-150%) skewX(-20deg);
   pointer-events: none;
 }
 .shimmer-btn:hover::before {
-  animation: shimmer-sweep 0.6s ease-in-out forwards;
-}
-.shimmer-btn-light {
-  position: relative;
-  overflow: hidden;
-}
-.shimmer-btn-light::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.3), transparent);
-  transform: translateX(-150%) skewX(-20deg);
-  pointer-events: none;
-}
-.shimmer-btn-light:hover::before {
-  animation: shimmer-sweep 0.6s ease-in-out forwards;
+  animation: shimmer-sweep 1.4s ease-in-out forwards;
 }
 
+/* Card hover gloss */
 .shimmer-card {
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: all 0.35s ease;
 }
-.shimmer-card::before {
+.shimmer-card::after {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   width: 150%;
   height: 100%;
-  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.03) 50%, transparent 80%);
+  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.04) 50%, transparent 80%);
   transform: translateX(-100%);
   z-index: 10;
   pointer-events: none;
 }
 .shimmer-card:hover {
-  border-color: rgba(255,255,255,0.3);
-  box-shadow: 0 0 20px rgba(255,255,255,0.05);
+  border-color: rgba(88, 101, 242, 0.45);
+  box-shadow: 0 0 28px rgba(88, 101, 242, 0.12);
+  transform: translateY(-2px);
 }
-.shimmer-card:hover::before {
-  animation: shimmer-sweep 1s forwards;
+.shimmer-card:hover::after {
+  animation: shimmer-sweep 1.6s forwards;
 }

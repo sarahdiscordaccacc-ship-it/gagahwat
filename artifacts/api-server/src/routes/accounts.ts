@@ -39,6 +39,7 @@ router.post("/accounts", async (req, res) => {
       tier: body.data.tier,
       features: body.data.features,
       memberSince: body.data.memberSince,
+      imageUrl: body.data.imageUrl,
     })
     .returning();
 
@@ -82,6 +83,7 @@ router.patch("/accounts/:id", async (req, res) => {
   if (body.data.features !== undefined) updateData.features = body.data.features;
   if (body.data.sold !== undefined) updateData.sold = body.data.sold;
   if (body.data.memberSince !== undefined) updateData.memberSince = body.data.memberSince;
+  if (body.data.imageUrl !== undefined) updateData.imageUrl = body.data.imageUrl;
 
   const [account] = await db
     .update(accountsTable)
@@ -124,6 +126,7 @@ function formatAccount(a: typeof accountsTable.$inferSelect) {
     features: a.features ?? [],
     sold: a.sold,
     memberSince: a.memberSince ?? null,
+    imageUrl: a.imageUrl ?? null,
     createdAt: a.createdAt.toISOString(),
   };
 }
