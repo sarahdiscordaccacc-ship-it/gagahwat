@@ -66,7 +66,7 @@ export default function Home() {
               <Skeleton className="h-9 w-28 mb-1 bg-white/8 rounded" />
             ) : (
               <span className="text-3xl font-bold mb-1" data-testid="stat-buyers">
-                {(stats?.totalBuyers ?? 130842).toLocaleString()}+
+                130k+
               </span>
             )}
             <span className="text-[11px] text-white/40 font-medium tracking-wider uppercase">Verified Buyers</span>
