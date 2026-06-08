@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Account } from "@workspace/api-client-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const BADGE_BASE = "https://raw.githubusercontent.com/Fmasterpro27/Discord-badges/main/assets/profile_badges/";
 
@@ -57,15 +59,26 @@ export function AccountCard({ account }: { account: Account }) {
   const tierStyle = TIER_STYLE[tierKey] ?? TIER_STYLE.common;
   const tierLabel = TIER_LABEL[tierKey] ?? account.tier;
 
+  const images: string[] = (() => {
+    const urls = (account as Account & { imageUrls?: string[] }).imageUrls;
+    if (urls && urls.length > 0) return urls;
+    if (account.imageUrl) return [account.imageUrl];
+    return [];
+  })();
+
+  const [imgIdx, setImgIdx] = useState(0);
+  const currentImg = images[imgIdx];
+  const hasMultiple = images.length > 1;
+
   return (
     <div
       data-testid={`card-account-${account.id}`}
       className="shimmer-card bg-[#0d0d0d] border border-white/[0.08] rounded-2xl overflow-hidden flex flex-col h-full"
     >
       {/* Image */}
-      <div className="relative w-full aspect-[16/9] bg-[#080808] overflow-hidden">
-        {account.imageUrl ? (
-          <img src={account.imageUrl} alt={account.title} className="w-full h-full object-cover" />
+      <div className="relative w-full aspect-[16/9] bg-[#080808] overflow-hidden group">
+        {currentImg ? (
+          <img src={currentImg} alt={account.title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <span className="text-5xl font-black text-white/[0.04] tracking-tighter select-none">
@@ -73,6 +86,34 @@ export function AccountCard({ account }: { account: Account }) {
             </span>
           </div>
         )}
+
+        {/* Image navigation arrows */}
+        {hasMultiple && (
+          <>
+            <button
+              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronLeft className="w-4 h-4 text-white" />
+            </button>
+            <button
+              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronRight className="w-4 h-4 text-white" />
+            </button>
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+              {images.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setImgIdx(i)}
+                  className={`w-1.5 h-1.5 rounded-full transition-all ${i === imgIdx ? "bg-white w-3" : "bg-white/40"}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
         {account.sold && (
           <div className="absolute inset-0 bg-black/75 flex items-center justify-center">
             <span className="text-white/50 font-bold tracking-widest text-sm uppercase">Sold Out</span>

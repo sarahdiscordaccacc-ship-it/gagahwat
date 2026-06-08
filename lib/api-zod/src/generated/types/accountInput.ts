@@ -14,5 +14,6 @@ export interface AccountInput {
   features: string[];
   memberSince?: string;
   imageUrl?: string;
+  imageUrls?: string[];
   badges?: string[];
 }

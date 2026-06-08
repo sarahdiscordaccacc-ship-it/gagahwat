@@ -22,11 +22,13 @@ export interface Account {
      */
   memberSince?: string | null;
   /**
-     * Base64 data URL or image URL for the account card
+     * Primary image URL (legacy)
      * @nullable
      */
   imageUrl?: string | null;
-  /** Array of Discord badge filenames to display on the card */
+  /** Ordered list of image URLs for the card slideshow */
+  imageUrls?: string[];
+  /** Array of Discord badge IDs to display on the card */
   badges?: string[];
   createdAt: string;
 }

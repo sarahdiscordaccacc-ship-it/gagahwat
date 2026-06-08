@@ -178,12 +178,17 @@ components:
           description: "Year account was created, e.g. 2016"
         imageUrl:
           type: ["string", "null"]
-          description: "Base64 data URL or image URL for the account card"
+          description: "Primary image URL (legacy)"
+        imageUrls:
+          type: array
+          items:
+            type: string
+          description: "Ordered list of image URLs for the card slideshow"
         badges:
           type: array
           items:
             type: string
-          description: "Array of Discord badge filenames to display on the card"
+          description: "Array of Discord badge IDs to display on the card"
         createdAt:
           type: string
 
@@ -207,6 +212,10 @@ components:
           type: string
         imageUrl:
           type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
         badges:
           type: array
           items:
@@ -233,6 +242,10 @@ components:
           type: string
         imageUrl:
           type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
         badges:
           type: array
           items:

@@ -16,12 +16,6 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-7 text-sm font-medium">
             <Link href="/" className="text-white/70 hover:text-white transition-colors">Home</Link>
             <Link href="/shop" className="text-white/70 hover:text-white transition-colors">Shop</Link>
-            <Link
-              href="/admin"
-              className="text-xs font-bold tracking-wide px-4 py-2 rounded-lg bg-white/8 border border-white/10 hover:bg-white/12 transition-colors"
-            >
-              Admin
-            </Link>
           </div>
         </div>
       </nav>

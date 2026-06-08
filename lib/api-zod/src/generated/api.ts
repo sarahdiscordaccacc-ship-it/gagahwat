@@ -33,8 +33,9 @@ export const ListAccountsResponseItem = zod.object({
   "features": zod.array(zod.string()),
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
-  "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
-  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge filenames to display on the card'),
+  "imageUrl": zod.string().nullish().describe('Primary image URL (legacy)'),
+  "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
+  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
   "createdAt": zod.string()
 })
 export const ListAccountsResponse = zod.array(ListAccountsResponseItem)
@@ -51,6 +52,7 @@ export const CreateAccountBody = zod.object({
   "features": zod.array(zod.string()),
   "memberSince": zod.string().optional(),
   "imageUrl": zod.string().optional(),
+  "imageUrls": zod.array(zod.string()).optional(),
   "badges": zod.array(zod.string()).optional()
 })
 
@@ -71,8 +73,9 @@ export const GetAccountResponse = zod.object({
   "features": zod.array(zod.string()),
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
-  "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
-  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge filenames to display on the card'),
+  "imageUrl": zod.string().nullish().describe('Primary image URL (legacy)'),
+  "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
+  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
   "createdAt": zod.string()
 })
 
@@ -93,6 +96,7 @@ export const UpdateAccountBody = zod.object({
   "sold": zod.boolean().optional(),
   "memberSince": zod.string().optional(),
   "imageUrl": zod.string().optional(),
+  "imageUrls": zod.array(zod.string()).optional(),
   "badges": zod.array(zod.string()).optional()
 })
 
@@ -105,8 +109,9 @@ export const UpdateAccountResponse = zod.object({
   "features": zod.array(zod.string()),
   "sold": zod.boolean(),
   "memberSince": zod.string().nullish().describe('Year account was created, e.g. 2016'),
-  "imageUrl": zod.string().nullish().describe('Base64 data URL or image URL for the account card'),
-  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge filenames to display on the card'),
+  "imageUrl": zod.string().nullish().describe('Primary image URL (legacy)'),
+  "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
+  "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
   "createdAt": zod.string()
 })
 
