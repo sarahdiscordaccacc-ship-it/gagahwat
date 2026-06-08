@@ -18,87 +18,104 @@ export default function Home() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative min-h-[88vh] flex flex-col items-center justify-center px-6 overflow-hidden">
-        {/* Ambient glow */}
+      <section className="relative min-h-[85vh] flex flex-col justify-center px-6 overflow-hidden">
+        {/* Ambient glow — shifted right toward Wumpus */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#5865f2]/8 blur-[120px]" />
+          <div className="absolute top-1/2 right-[20%] -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[#5865f2]/10 blur-[140px]" />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center text-center animate-in fade-in slide-in-from-bottom-6 duration-900">
-          <img
-            src={logoImg}
-            alt="Wumpus"
-            className="w-40 h-40 md:w-52 md:h-52 object-contain animate-float mb-8 drop-shadow-[0_0_40px_rgba(88,101,242,0.35)]"
-          />
+        <div className="relative z-10 container mx-auto max-w-6xl">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight text-center max-w-4xl leading-[1] mb-5">
-            The Premium<br />
-            <span className="text-[#5865f2]">Discord</span> Drop
-          </h1>
+            {/* Text — left aligned */}
+            <div className="flex-1 text-left">
+              <p className="text-[#5865f2] text-sm font-medium mb-5 tracking-wide">
+                Trusted by 130k+ buyers ·{" "}
+                <span className="text-white/35">Instant delivery</span>
+              </p>
 
-          <p className="text-white/45 text-base md:text-lg max-w-xl mb-10 leading-relaxed">
-            Exclusive aged accounts. Verified provenance. Instant delivery.
-          </p>
+              <h1 className="text-5xl md:text-6xl lg:text-[5.5rem] font-bold tracking-tight leading-[1.04] mb-5 text-white">
+                Wump<span className="text-[#5865f2]">Store</span>
+              </h1>
 
-          <div className="flex items-center gap-4">
-            <Link
-              href="/shop"
-              className="shimmer-btn inline-flex items-center gap-2 bg-[#5865f2] text-white font-semibold px-7 py-3.5 rounded-xl text-sm hover:bg-[#4752c4] transition-colors"
-            >
-              Browse Accounts
-            </Link>
-            <a
-              href="#drops"
-              className="inline-flex items-center gap-2 bg-white/8 border border-white/12 text-white/80 font-medium px-7 py-3.5 rounded-xl text-sm hover:bg-white/12 transition-colors"
-            >
-              Latest Drops
-            </a>
+              <p className="text-white/45 text-base md:text-lg max-w-md mb-8 leading-relaxed">
+                Aged accounts, rare badges, clean history.
+                The go-to spot for Discord collectors.
+              </p>
+
+              <div className="flex items-center gap-3 flex-wrap">
+                <Link
+                  href="/shop"
+                  className="shimmer-btn inline-flex items-center gap-2 bg-[#5865f2] text-white font-semibold px-6 py-3 rounded-xl text-sm hover:bg-[#4752c4] transition-colors"
+                >
+                  Browse Accounts
+                </Link>
+                <a
+                  href="#drops"
+                  className="inline-flex items-center gap-2 bg-white/6 border border-white/10 text-white/65 font-medium px-6 py-3 rounded-xl text-sm hover:bg-white/10 transition-colors"
+                >
+                  Latest Drops
+                </a>
+              </div>
+            </div>
+
+            {/* Wumpus — positioned to the corner side */}
+            <div className="relative flex-shrink-0 self-end md:self-center pb-0 md:pb-0">
+              <div className="absolute inset-0 rounded-full bg-[#5865f2]/12 blur-[60px] scale-90" />
+              <img
+                src={logoImg}
+                alt="Wumpus"
+                className="relative w-52 h-52 md:w-64 md:h-64 lg:w-80 lg:h-80 object-contain animate-float drop-shadow-[0_0_50px_rgba(88,101,242,0.35)]"
+              />
+            </div>
           </div>
         </div>
 
         {/* Stats bar */}
         <div
           data-testid="stats-bar"
-          className="relative z-10 w-full max-w-2xl mt-16 grid grid-cols-3 gap-0 border border-white/10 rounded-2xl overflow-hidden bg-white/[0.03] backdrop-blur-sm"
+          className="relative z-10 container mx-auto max-w-6xl mt-14"
         >
-          <div className="flex flex-col items-center py-6 px-4 text-center border-r border-white/10">
-            {statsLoading ? (
-              <Skeleton className="h-9 w-28 mb-1 bg-white/8 rounded" />
-            ) : (
-              <span className="text-3xl font-bold mb-1" data-testid="stat-buyers">
-                130k+
-              </span>
-            )}
-            <span className="text-[11px] text-white/40 font-medium tracking-wider uppercase">Verified Buyers</span>
-          </div>
-          <div className="flex flex-col items-center py-6 px-4 text-center border-r border-white/10">
-            {statsLoading ? (
-              <Skeleton className="h-9 w-16 mb-1 bg-white/8 rounded" />
-            ) : (
-              <span className="text-3xl font-bold mb-1 text-[#5865f2]" data-testid="stat-rating">
-                {stats?.rating ?? 4.9}
-              </span>
-            )}
-            <span className="text-[11px] text-white/40 font-medium tracking-wider uppercase">Avg. Rating</span>
-          </div>
-          <div className="flex flex-col items-center py-6 px-4 text-center">
-            <span className="text-3xl font-bold mb-1">24/7</span>
-            <span className="text-[11px] text-white/40 font-medium tracking-wider uppercase">Instant Delivery</span>
+          <div className="grid grid-cols-3 gap-0 border border-white/8 rounded-2xl overflow-hidden bg-white/[0.025] backdrop-blur-sm w-full max-w-lg">
+            <div className="flex flex-col items-center py-5 px-4 text-center border-r border-white/8">
+              {statsLoading ? (
+                <Skeleton className="h-8 w-16 mb-1 bg-white/8 rounded" />
+              ) : (
+                <span className="text-2xl font-bold mb-0.5" data-testid="stat-buyers">
+                  130k+
+                </span>
+              )}
+              <span className="text-[10px] text-white/35 font-medium tracking-wider uppercase">Verified Buyers</span>
+            </div>
+            <div className="flex flex-col items-center py-5 px-4 text-center border-r border-white/8">
+              {statsLoading ? (
+                <Skeleton className="h-8 w-12 mb-1 bg-white/8 rounded" />
+              ) : (
+                <span className="text-2xl font-bold mb-0.5 text-[#5865f2]" data-testid="stat-rating">
+                  {stats?.rating ?? 4.9}
+                </span>
+              )}
+              <span className="text-[10px] text-white/35 font-medium tracking-wider uppercase">Avg Rating</span>
+            </div>
+            <div className="flex flex-col items-center py-5 px-4 text-center">
+              <span className="text-2xl font-bold mb-0.5">24/7</span>
+              <span className="text-[10px] text-white/35 font-medium tracking-wider uppercase">Delivery</span>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Latest Drops */}
-      <section id="drops" className="py-24 px-6">
+      <section id="drops" className="py-20 px-6">
         <div className="container mx-auto max-w-6xl">
-          <div className="flex items-end justify-between mb-12">
+          <div className="flex items-end justify-between mb-10">
             <div>
-              <p className="text-[#5865f2] text-xs font-bold tracking-widest uppercase mb-2">Fresh inventory</p>
+              <p className="text-[#5865f2] text-xs font-semibold tracking-widest uppercase mb-2">Fresh inventory</p>
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Latest Drops</h2>
             </div>
             <Link
               href="/shop"
-              className="hidden md:inline-flex items-center gap-2 border border-white/15 rounded-xl px-6 py-2.5 text-sm font-medium text-white/70 hover:text-white hover:border-white/30 transition-colors"
+              className="hidden md:inline-flex items-center gap-2 border border-white/12 rounded-xl px-5 py-2.5 text-sm font-medium text-white/55 hover:text-white hover:border-white/25 transition-colors"
             >
               View All
             </Link>
@@ -118,10 +135,10 @@ export default function Home() {
             </div>
           )}
 
-          <div className="mt-10 text-center md:hidden">
+          <div className="mt-8 text-center md:hidden">
             <Link
               href="/shop"
-              className="inline-block border border-white/15 rounded-xl px-8 py-3.5 w-full text-sm font-medium text-white/70 hover:text-white transition-colors"
+              className="inline-block border border-white/12 rounded-xl px-8 py-3.5 w-full text-sm font-medium text-white/60 hover:text-white transition-colors"
             >
               View All Accounts
             </Link>

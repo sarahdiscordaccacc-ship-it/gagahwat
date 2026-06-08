@@ -77,14 +77,14 @@
   --elevate-1: rgba(255,255,255, .03);
   --elevate-2: rgba(255,255,255, .08);
 
-  --background: 0 0% 2%;
-  --foreground: 0 0% 94%;
+  --background: 235 12% 5%;
+  --foreground: 0 0% 93%;
 
-  --border: 0 0% 10%;
+  --border: 235 8% 12%;
 
-  --card: 0 0% 5%;
-  --card-foreground: 0 0% 94%;
-  --card-border: 0 0% 11%;
+  --card: 235 10% 7%;
+  --card-foreground: 0 0% 93%;
+  --card-border: 235 8% 12%;
 
   --popover: 0 0% 3%;
   --popover-foreground: 0 0% 94%;
