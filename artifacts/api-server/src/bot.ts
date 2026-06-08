@@ -4,7 +4,7 @@ import {
   Message,
   Partials,
 } from "discord.js";
-import { db, accountsTable } from "@workspace/db";
+import { db, accountsTable, sponsorsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "./lib/logger";
 
@@ -60,6 +60,19 @@ const PRESET_TAGS = [
   "Limited Stock",
 ];
 
+const TAG_COLOR_OPTIONS = [
+  { value: "green",  label: "🟢 Green" },
+  { value: "purple", label: "🟣 Purple" },
+  { value: "orange", label: "🟠 Orange" },
+  { value: "red",    label: "🔴 Red" },
+  { value: "sky",    label: "🔵 Blue" },
+  { value: "amber",  label: "🟡 Yellow" },
+  { value: "pink",   label: "🩷 Pink" },
+  { value: "white",  label: "⚪ White" },
+] as const;
+
+const VALID_COLORS = TAG_COLOR_OPTIONS.map((c) => c.value);
+
 type Step =
   | "title"
   | "description"
@@ -68,6 +81,7 @@ type Step =
   | "badges"
   | "memberSince"
   | "tag"
+  | "tagColor"
   | "features"
   | "images"
   | "primaryImage"
@@ -82,6 +96,7 @@ interface ConvState {
   badges?: string[];
   memberSince?: string;
   tag?: string;
+  tagColor?: string;
   features?: string[];
   images?: string[];
 }
@@ -207,11 +222,36 @@ async function handleStep(msg: Message, s: ConvState): Promise<void> {
     case "tag": {
       if (text.toLowerCase() === "none") {
         s.tag = undefined;
+        s.tagColor = undefined;
+        s.step = "features";
+        s.features = [];
+        await msg.reply(
+          "**Add features** — one per message. Type `done` when finished.\n_e.g. Full access · Old username · 2FA removed_"
+        );
       } else {
         const idx = parseInt(text) - 1;
         s.tag = (!isNaN(idx) && idx >= 0 && idx < PRESET_TAGS.length)
           ? PRESET_TAGS[idx]
           : text;
+        s.step = "tagColor";
+        const colorMenu = TAG_COLOR_OPTIONS.map((c, i) => `\`${i + 1}\` ${c.label}`).join("  |  ");
+        await msg.reply(
+          `🏷️ Tag set to **"${s.tag}"**\n**Pick a color** _(or \`none\` for white)_\n${colorMenu}`
+        );
+      }
+      break;
+    }
+
+    case "tagColor": {
+      if (text.toLowerCase() === "none") {
+        s.tagColor = "white";
+      } else {
+        const idx = parseInt(text) - 1;
+        s.tagColor = (idx >= 0 && idx < TAG_COLOR_OPTIONS.length)
+          ? TAG_COLOR_OPTIONS[idx]!.value
+          : VALID_COLORS.includes(text.toLowerCase() as typeof VALID_COLORS[number])
+            ? text.toLowerCase()
+            : "white";
       }
       s.step = "features";
       s.features = [];
@@ -299,6 +339,7 @@ async function handleStep(msg: Message, s: ConvState): Promise<void> {
             imageUrls: s.images ?? [],
             badges: s.badges ?? [],
             tag: s.tag ?? null,
+            tagColor: s.tagColor ?? null,
           })
           .returning();
         sessions.delete(msg.author.id);
@@ -423,6 +464,64 @@ export async function startBot(): Promise<void> {
           break;
         }
 
+        case /^!tagcolor\s+\d+\s+\S+/.test(text): {
+          const parts = text.trim().split(/\s+/);
+          const id = parseInt(parts[1]!);
+          const colorKey = parts[2]!.toLowerCase();
+          if (!VALID_COLORS.includes(colorKey as typeof VALID_COLORS[number])) {
+            await msg.reply(`❌ Invalid color. Choose: ${VALID_COLORS.join(", ")}`);
+            break;
+          }
+          const [acc] = await db
+            .update(accountsTable)
+            .set({ tagColor: colorKey })
+            .where(eq(accountsTable.id, id))
+            .returning();
+          await msg.reply(
+            acc ? `🎨 Tag color set to **${colorKey}** on #${id} **${acc.title}**.` : `❌ Account #${id} not found.`
+          );
+          break;
+        }
+
+        case /^!sponsor\s+/.test(text): {
+          const rest = text.replace(/^!sponsor\s+/, "").trim();
+          const parts = rest.split("|").map((p) => p.trim());
+          if (parts.length < 3) {
+            await msg.reply("Usage: `!sponsor Name | URL | Tagline`\n_e.g. `!sponsor Rainbet.com | https://rainbet.com | The #1 Crypto Casino`_");
+            break;
+          }
+          const [name, url, tagline, logoUrl] = parts;
+          const [sponsor] = await db
+            .insert(sponsorsTable)
+            .values({ name: name!, url: url!, tagline: tagline!, logoUrl: logoUrl ?? null })
+            .returning();
+          await msg.reply(`✅ Partner **${sponsor.name}** added (ID: \`#${sponsor.id}\`)\nIt will appear on the homepage.`);
+          break;
+        }
+
+        case /^!unsponsor(\s+\d+)?$/.test(text): {
+          const idMatch = text.match(/\d+/);
+          if (idMatch) {
+            const id = parseInt(idMatch[0]!);
+            await db.update(sponsorsTable).set({ active: false }).where(eq(sponsorsTable.id, id));
+            await msg.reply(`✅ Sponsor #${id} deactivated.`);
+          } else {
+            await db.update(sponsorsTable).set({ active: false });
+            await msg.reply("✅ All sponsors deactivated.");
+          }
+          break;
+        }
+
+        case text === "!sponsorlist": {
+          const all = await db.select().from(sponsorsTable).orderBy(sponsorsTable.id);
+          if (all.length === 0) { await msg.reply("No sponsors yet."); break; }
+          const rows = all
+            .map((s) => `\`#${s.id}\` **${s.name}** — ${s.active ? "✅ active" : "❌ inactive"}`)
+            .join("\n");
+          await msg.reply(`**📢 Sponsors:**\n${rows}`);
+          break;
+        }
+
         case text === "!help": {
           await msg.reply(
             [
@@ -433,6 +532,10 @@ export async function startBot(): Promise<void> {
               "`!delete <id>` — Permanently delete a listing",
               "`!tag <id> <text>` — Set a promo tag on a listing",
               "`!tag <id>` — Remove a tag from a listing",
+              "`!tagcolor <id> <color>` — Set tag color (green/purple/orange/red/sky/amber/pink/white)",
+              "`!sponsor Name | URL | Tagline` — Add a partner to the homepage",
+              "`!unsponsor [id]` — Deactivate a sponsor (or all)",
+              "`!sponsorlist` — List all sponsors",
             ].join("\n")
           );
           break;

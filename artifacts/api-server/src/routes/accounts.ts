@@ -43,6 +43,7 @@ router.post("/accounts", async (req, res) => {
       imageUrls: body.data.imageUrls ?? [],
       badges: body.data.badges ?? [],
       tag: body.data.tag ?? null,
+      tagColor: body.data.tagColor ?? null,
     })
     .returning();
 
@@ -90,6 +91,7 @@ router.patch("/accounts/:id", async (req, res) => {
   if (body.data.imageUrls !== undefined) updateData.imageUrls = body.data.imageUrls;
   if (body.data.badges !== undefined) updateData.badges = body.data.badges;
   if (body.data.tag !== undefined) updateData.tag = body.data.tag;
+  if (body.data.tagColor !== undefined) updateData.tagColor = body.data.tagColor;
 
   const [account] = await db
     .update(accountsTable)
@@ -136,6 +138,7 @@ function formatAccount(a: typeof accountsTable.$inferSelect) {
     imageUrls: a.imageUrls ?? [],
     badges: a.badges ?? [],
     tag: a.tag ?? null,
+    tagColor: a.tagColor ?? null,
     createdAt: a.createdAt.toISOString(),
   };
 }

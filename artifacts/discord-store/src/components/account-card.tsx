@@ -54,17 +54,33 @@ const TIER_LABEL: Record<string, string> = {
   bot_developer: "Bot Developer", connections: "Connections", common: "Common",
 };
 
-function getTagStyle(tag: string): string {
+export const TAG_COLOR_CLASSES: Record<string, string> = {
+  white:  "bg-white/[0.07] text-white/60 border-white/[0.12]",
+  green:  "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+  orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+  red:    "bg-red-500/10 text-red-400 border-red-500/20",
+  sky:    "bg-sky-500/10 text-sky-400 border-sky-500/20",
+  amber:  "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  pink:   "bg-pink-500/10 text-pink-400 border-pink-500/20",
+  blue:   "bg-blue-500/10 text-blue-400 border-blue-500/20",
+};
+
+function getTagStyle(tag: string, tagColor?: string | null): string {
+  if (tagColor && TAG_COLOR_CLASSES[tagColor]) return TAG_COLOR_CLASSES[tagColor]!;
   const t = tag.toLowerCase();
-  if (t.includes("new")) return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
-  if (t.includes("most") || t.includes("viewed")) return "bg-purple-500/10 text-purple-400 border-purple-500/20";
-  if (t.includes("hot") || t.includes("deal")) return "bg-orange-500/10 text-orange-400 border-orange-500/20";
-  if (t.includes("today") || t.includes("only")) return "bg-sky-500/10 text-sky-400 border-sky-500/20";
-  if (t.includes("limited") || t.includes("stock")) return "bg-red-500/10 text-red-400 border-red-500/20";
-  return "bg-white/5 text-white/55 border-white/10";
+  if (t.includes("new")) return TAG_COLOR_CLASSES.green!;
+  if (t.includes("most") || t.includes("viewed")) return TAG_COLOR_CLASSES.purple!;
+  if (t.includes("hot") || t.includes("deal")) return TAG_COLOR_CLASSES.orange!;
+  if (t.includes("today") || t.includes("only")) return TAG_COLOR_CLASSES.sky!;
+  if (t.includes("limited") || t.includes("stock")) return TAG_COLOR_CLASSES.red!;
+  return TAG_COLOR_CLASSES.white!;
 }
 
+type ExtendedAccount = Account & { tagColor?: string | null };
+
 export function AccountCard({ account }: { account: Account }) {
+  const ext = account as ExtendedAccount;
   const tierKey = account.tier.toLowerCase();
   const tierStyle = TIER_STYLE[tierKey] ?? TIER_STYLE.common;
   const tierLabel = TIER_LABEL[tierKey] ?? account.tier;
@@ -176,10 +192,10 @@ export function AccountCard({ account }: { account: Account }) {
           </ul>
         )}
 
-        {/* Tag */}
+        {/* Tag with custom color */}
         {tag && (
           <div className="mb-4">
-            <span className={`inline-flex items-center gap-1.5 border text-[11px] font-semibold px-2.5 py-1 rounded-lg ${getTagStyle(tag)}`}>
+            <span className={`inline-flex items-center gap-1.5 border text-[11px] font-semibold px-2.5 py-1 rounded-lg ${getTagStyle(tag, ext.tagColor)}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
               {tag}
             </span>

@@ -38,6 +38,11 @@ export interface Account {
      * @nullable
      */
   tag?: string | null;
+  /**
+     * Tag color key e.g. green, purple, orange, red, sky, amber, pink, white
+     * @nullable
+     */
+  tagColor?: string | null;
   createdAt: string;
 }
 
@@ -52,6 +57,7 @@ export interface AccountInput {
   imageUrls?: string[];
   badges?: string[];
   tag?: string;
+  tagColor?: string;
 }
 
 export interface AccountUpdate {
@@ -66,6 +72,25 @@ export interface AccountUpdate {
   imageUrls?: string[];
   badges?: string[];
   tag?: string;
+  tagColor?: string;
+}
+
+export interface Sponsor {
+  id: number;
+  name: string;
+  url: string;
+  tagline: string;
+  /** @nullable */
+  logoUrl?: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface SponsorInput {
+  name: string;
+  url: string;
+  tagline: string;
+  logoUrl?: string;
 }
 
 export interface StoreStats {

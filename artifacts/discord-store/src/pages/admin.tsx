@@ -59,7 +59,18 @@ const TIERS = [
 
 const PRESET_TAGS = ["NEW!", "Most Viewed", "Hot Deal", "Today Only", "Limited Stock"];
 
-type FormState = AccountInput & { imageUrl?: string; badges?: string[]; tag?: string };
+const TAG_COLOR_OPTIONS = [
+  { value: "white",  label: "White",  dot: "bg-white/60",     classes: "bg-white/[0.07] text-white/60 border-white/[0.12]" },
+  { value: "green",  label: "Green",  dot: "bg-emerald-400",  classes: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
+  { value: "purple", label: "Purple", dot: "bg-purple-400",   classes: "bg-purple-500/10 text-purple-400 border-purple-500/20" },
+  { value: "orange", label: "Orange", dot: "bg-orange-400",   classes: "bg-orange-500/10 text-orange-400 border-orange-500/20" },
+  { value: "red",    label: "Red",    dot: "bg-red-400",      classes: "bg-red-500/10 text-red-400 border-red-500/20" },
+  { value: "sky",    label: "Blue",   dot: "bg-sky-400",      classes: "bg-sky-500/10 text-sky-400 border-sky-500/20" },
+  { value: "amber",  label: "Yellow", dot: "bg-amber-400",    classes: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
+  { value: "pink",   label: "Pink",   dot: "bg-pink-400",     classes: "bg-pink-500/10 text-pink-400 border-pink-500/20" },
+];
+
+type FormState = AccountInput & { imageUrl?: string; badges?: string[]; tag?: string; tagColor?: string };
 
 const INITIAL_FORM: FormState = {
   title: "",
@@ -71,6 +82,7 @@ const INITIAL_FORM: FormState = {
   imageUrl: "",
   badges: [],
   tag: "",
+  tagColor: "",
 };
 
 export default function Admin() {
@@ -171,6 +183,7 @@ export default function Admin() {
       imageUrl: img,
       badges: (acc as Account & { badges?: string[] }).badges ?? [],
       tag: (acc as Account & { tag?: string | null }).tag ?? "",
+      tagColor: (acc as Account & { tagColor?: string | null }).tagColor ?? "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -367,10 +380,45 @@ export default function Admin() {
                   <input
                     type="text"
                     placeholder="Or type a custom tag…"
-                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-2.5 text-sm focus:border-[#5865f2] outline-none transition-colors"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg p-2.5 text-sm focus:border-white/30 outline-none transition-colors"
                     value={formState.tag ?? ""}
                     onChange={(e) => setFormState({ ...formState, tag: e.target.value })}
                   />
+
+                  {/* Color swatches — only when tag is set */}
+                  {formState.tag && (
+                    <div className="mt-3">
+                      <p className="text-[10px] font-semibold text-white/30 mb-2 tracking-wider uppercase">Tag Color</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {TAG_COLOR_OPTIONS.map((c) => (
+                          <button
+                            key={c.value}
+                            type="button"
+                            title={c.label}
+                            onClick={() => setFormState((p) => ({ ...p, tagColor: p.tagColor === c.value ? "" : c.value }))}
+                            className={`w-6 h-6 rounded-full ${c.dot} transition-all duration-150 ${
+                              formState.tagColor === c.value
+                                ? "ring-2 ring-white/70 ring-offset-1 ring-offset-black scale-110"
+                                : "opacity-50 hover:opacity-90 hover:scale-105"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {/* Live preview */}
+                      {(formState.tagColor || formState.tag) && (
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="text-[10px] text-white/25 uppercase tracking-wider">Preview:</span>
+                          <span className={`inline-flex items-center gap-1.5 border text-[11px] font-semibold px-2.5 py-1 rounded-lg ${
+                            TAG_COLOR_OPTIONS.find((c) => c.value === formState.tagColor)?.classes ??
+                            "bg-white/[0.07] text-white/60 border-white/[0.12]"
+                          }`}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
+                            {formState.tag}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Features */}

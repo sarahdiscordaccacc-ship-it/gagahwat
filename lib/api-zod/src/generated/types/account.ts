@@ -35,5 +35,10 @@ export interface Account {
      * @nullable
      */
   tag?: string | null;
+  /**
+     * Tag color key e.g. green, purple, orange, red, sky, amber, pink, white
+     * @nullable
+     */
+  tagColor?: string | null;
   createdAt: string;
 }

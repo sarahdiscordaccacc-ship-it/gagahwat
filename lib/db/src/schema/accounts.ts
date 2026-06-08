@@ -15,6 +15,7 @@ export const accountsTable = pgTable("accounts", {
   imageUrls: text("image_urls").array().notNull().default([]),
   badges: text("badges").array().notNull().default([]),
   tag: text("tag"),
+  tagColor: text("tag_color"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

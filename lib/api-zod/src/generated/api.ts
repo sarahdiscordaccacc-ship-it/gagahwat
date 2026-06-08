@@ -37,6 +37,7 @@ export const ListAccountsResponseItem = zod.object({
   "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
   "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
   "tag": zod.string().nullish().describe('Promotional tag e.g. NEW!, Most Viewed, Today'),
+  "tagColor": zod.string().nullish().describe('Tag color key e.g. green, purple, orange, red, sky, amber, pink, white'),
   "createdAt": zod.string()
 })
 export const ListAccountsResponse = zod.array(ListAccountsResponseItem)
@@ -55,7 +56,8 @@ export const CreateAccountBody = zod.object({
   "imageUrl": zod.string().optional(),
   "imageUrls": zod.array(zod.string()).optional(),
   "badges": zod.array(zod.string()).optional(),
-  "tag": zod.string().optional()
+  "tag": zod.string().optional(),
+  "tagColor": zod.string().optional()
 })
 
 
@@ -79,6 +81,7 @@ export const GetAccountResponse = zod.object({
   "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
   "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
   "tag": zod.string().nullish().describe('Promotional tag e.g. NEW!, Most Viewed, Today'),
+  "tagColor": zod.string().nullish().describe('Tag color key e.g. green, purple, orange, red, sky, amber, pink, white'),
   "createdAt": zod.string()
 })
 
@@ -101,7 +104,8 @@ export const UpdateAccountBody = zod.object({
   "imageUrl": zod.string().optional(),
   "imageUrls": zod.array(zod.string()).optional(),
   "badges": zod.array(zod.string()).optional(),
-  "tag": zod.string().optional()
+  "tag": zod.string().optional(),
+  "tagColor": zod.string().optional()
 })
 
 export const UpdateAccountResponse = zod.object({
@@ -117,6 +121,7 @@ export const UpdateAccountResponse = zod.object({
   "imageUrls": zod.array(zod.string()).optional().describe('Ordered list of image URLs for the card slideshow'),
   "badges": zod.array(zod.string()).optional().describe('Array of Discord badge IDs to display on the card'),
   "tag": zod.string().nullish().describe('Promotional tag e.g. NEW!, Most Viewed, Today'),
+  "tagColor": zod.string().nullish().describe('Tag color key e.g. green, purple, orange, red, sky, amber, pink, white'),
   "createdAt": zod.string()
 })
 
@@ -125,6 +130,40 @@ export const UpdateAccountResponse = zod.object({
  * @summary Delete an account listing
  */
 export const DeleteAccountParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary List active sponsors
+ */
+export const ListSponsorsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "url": zod.string(),
+  "tagline": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "active": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListSponsorsResponse = zod.array(ListSponsorsResponseItem)
+
+
+/**
+ * @summary Create a sponsor
+ */
+export const CreateSponsorBody = zod.object({
+  "name": zod.string(),
+  "url": zod.string(),
+  "tagline": zod.string(),
+  "logoUrl": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete a sponsor
+ */
+export const DeleteSponsorParams = zod.object({
   "id": zod.coerce.number()
 })
 

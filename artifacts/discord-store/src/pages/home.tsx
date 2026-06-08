@@ -1,9 +1,10 @@
 import { Layout } from "@/components/layout";
 import { AccountCard } from "@/components/account-card";
-import { useListAccounts, useGetStats } from "@workspace/api-client-react";
-import { getListAccountsQueryKey, getGetStatsQueryKey } from "@workspace/api-client-react";
+import { useListAccounts, useGetStats, useListSponsors } from "@workspace/api-client-react";
+import { getListAccountsQueryKey, getGetStatsQueryKey, getListSponsorsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
+import { ArrowRight } from "lucide-react";
 import wumpusImg from "@assets/image_1780922754100.png";
 
 function StarIcon() {
@@ -59,6 +60,11 @@ export default function Home() {
   const { data: stats, isLoading: statsLoading } = useGetStats({
     query: { queryKey: getGetStatsQueryKey() }
   });
+
+  const { data: sponsors } = useListSponsors({
+    query: { queryKey: getListSponsorsQueryKey() }
+  });
+  const activeSponsor = sponsors?.find((s) => s.active);
 
   return (
     <Layout>
@@ -150,6 +156,31 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Partner spotlight — only shown when a sponsor is active */}
+      {activeSponsor && (
+        <div className="px-6 pb-2">
+          <div className="container mx-auto max-w-5xl">
+            <a
+              href={activeSponsor.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] pl-5 pr-4 py-3.5 hover:bg-white/[0.04] transition-all duration-200 relative overflow-hidden"
+            >
+              <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-gradient-to-b from-white/40 to-white/10 rounded-full" />
+              <div className="flex-1 min-w-0">
+                <span className="text-[13px] font-bold text-white group-hover:text-white/90 mr-2">
+                  {activeSponsor.name}
+                </span>
+                <span className="text-white/35 text-[12px]">{activeSponsor.tagline}</span>
+              </div>
+              <div className="shrink-0 flex items-center gap-1 text-white/25 text-xs font-medium group-hover:text-white/50 transition-colors duration-200">
+                Visit <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Join Socials */}
       <div className="px-6 pb-8">

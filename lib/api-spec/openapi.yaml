@@ -129,6 +129,53 @@ paths:
         "404":
           description: Not found
 
+  /sponsors:
+    get:
+      operationId: listSponsors
+      tags: [sponsors]
+      summary: List active sponsors
+      responses:
+        "200":
+          description: List of active sponsors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sponsor"
+    post:
+      operationId: createSponsor
+      tags: [sponsors]
+      summary: Create a sponsor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SponsorInput"
+      responses:
+        "201":
+          description: Created sponsor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sponsor"
+
+  /sponsors/{id}:
+    delete:
+      operationId: deleteSponsor
+      tags: [sponsors]
+      summary: Delete a sponsor
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
   /stats:
     get:
       operationId: getStats
@@ -192,6 +239,9 @@ components:
         tag:
           type: ["string", "null"]
           description: "Promotional tag e.g. NEW!, Most Viewed, Today"
+        tagColor:
+          type: ["string", "null"]
+          description: "Tag color key e.g. green, purple, orange, red, sky, amber, pink, white"
         createdAt:
           type: string
 
@@ -225,6 +275,8 @@ components:
             type: string
         tag:
           type: string
+        tagColor:
+          type: string
 
     AccountUpdate:
       type: object
@@ -256,6 +308,40 @@ components:
           items:
             type: string
         tag:
+          type: string
+        tagColor:
+          type: string
+
+    Sponsor:
+      type: object
+      required: [id, name, url, tagline, active, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        url:
+          type: string
+        tagline:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        createdAt:
+          type: string
+
+    SponsorInput:
+      type: object
+      required: [name, url, tagline]
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        tagline:
+          type: string
+        logoUrl:
           type: string
 
     StoreStats:

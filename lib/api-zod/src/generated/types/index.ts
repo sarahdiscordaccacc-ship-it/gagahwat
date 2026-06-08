@@ -11,4 +11,6 @@ export * from './accountInput';
 export * from './accountUpdate';
 export * from './healthStatus';
 export * from './listAccountsParams';
+export * from './sponsor';
+export * from './sponsorInput';
 export * from './storeStats';
