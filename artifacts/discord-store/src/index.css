@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -42,38 +42,34 @@
 }
 
 :root, .dark {
-  --button-outline: rgba(255,255,255,.10);
-  --badge-outline: rgba(255,255,255,.05);
-  --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(255,255,255,.03);
-  --elevate-2: rgba(255,255,255,.08);
-  --background: 0 0% 0%;
+  --pink: #f9a8d4;
+  --pink-glow: rgba(236, 72, 153, 0.18);
+  --pink-soft: rgba(249, 168, 212, 0.12);
+  --background: 260 20% 4%;
   --foreground: 0 0% 93%;
-  --border: 0 0% 10%;
-  --card: 0 0% 4%;
+  --border: 260 10% 12%;
+  --card: 260 15% 6%;
   --card-foreground: 0 0% 93%;
-  --card-border: 0 0% 11%;
-  --popover: 0 0% 3%;
+  --card-border: 260 10% 13%;
+  --popover: 260 15% 5%;
   --popover-foreground: 0 0% 94%;
   --popover-border: 0 0% 11%;
-  --primary: 235 86% 65%;
+  --primary: 330 85% 65%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 10%;
+  --secondary: 260 10% 10%;
   --secondary-foreground: 0 0% 97%;
-  --muted: 0 0% 13%;
+  --muted: 260 10% 14%;
   --muted-foreground: 0 0% 55%;
-  --accent: 235 86% 65%;
+  --accent: 330 85% 65%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 100% 50%;
   --destructive-foreground: 0 0% 100%;
-  --input: 0 0% 14%;
-  --ring: 235 86% 65%;
+  --input: 260 10% 14%;
+  --ring: 330 85% 65%;
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 12px;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.04);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.04);
   --primary-border: hsl(var(--primary));
   --secondary-border: hsl(var(--secondary));
   --muted-border: hsl(var(--muted));
@@ -84,16 +80,34 @@
 @layer base {
   html { scroll-behavior: smooth; }
   * { @apply border-border; }
-  body { @apply font-sans antialiased bg-background text-foreground; }
+  body {
+    @apply font-sans antialiased text-foreground;
+    background: #080610;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
 }
 
-/* ─── Dot grid hero background ─── */
-.hero-grid {
-  background-image: radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1px);
-  background-size: 28px 28px;
+/* ─── Pink glow orbs ─── */
+@keyframes orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(20px, -15px) scale(1.05); }
+  66%       { transform: translate(-10px, 10px) scale(0.97); }
 }
+.orb-animate { animation: orb-drift 12s ease-in-out infinite; }
+.orb-animate-slow { animation: orb-drift 18s ease-in-out infinite reverse; }
 
-/* ─── Nav underline animation ─── */
+/* ─── Sparkle / twinkle ─── */
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50%       { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+.sparkle { animation: sparkle 2.5s ease-in-out infinite; }
+.sparkle-delay-1 { animation-delay: 0.8s; }
+.sparkle-delay-2 { animation-delay: 1.6s; }
+.sparkle-delay-3 { animation-delay: 0.4s; }
+
+/* ─── Nav underline ─── */
 .nav-link {
   position: relative;
   transition: color 0.2s ease;
@@ -101,44 +115,39 @@
 .nav-link::after {
   content: '';
   position: absolute;
-  bottom: -3px;
-  left: 0;
-  right: 0;
+  bottom: -3px; left: 0; right: 0;
   height: 1px;
-  background: rgba(255,255,255,0.5);
+  background: var(--pink);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 0.25s ease;
 }
-.nav-link:hover::after,
-.nav-link.active::after {
-  transform: scaleX(1);
-}
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 
-/* ─── Store account card ─── */
-.store-card {
+/* ─── Product card ─── */
+.product-card {
   position: relative;
-  background: #080808;
-  border: 1px solid #1c1c1c;
-  border-radius: 20px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 24px;
   overflow: hidden;
-  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1),
-              border-color 0.3s ease,
-              box-shadow 0.3s ease;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.45s ease,
+              border-color 0.45s ease;
   will-change: transform;
 }
-.store-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(255,255,255,0.13);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05);
+.product-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 24px 80px rgba(236, 72, 153, 0.18),
+              0 0 0 1px rgba(249, 168, 212, 0.18);
+  border-color: rgba(249, 168, 212, 0.25);
 }
 
-/* ─── Purchase button shimmer ─── */
+/* ─── Pink shimmer sweep ─── */
 @keyframes shimmer-sweep {
   0%   { transform: translateX(-150%) skewX(-20deg); }
   100% { transform: translateX(250%) skewX(-20deg); }
 }
-
 .btn-shimmer {
   position: relative;
   overflow: hidden;
@@ -148,69 +157,103 @@
   position: absolute;
   top: 0; left: 0;
   width: 50%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
   transform: translateX(-150%) skewX(-20deg);
   pointer-events: none;
 }
-.btn-shimmer:hover::before {
-  animation: shimmer-sweep 1.4s ease-in-out forwards;
-}
+.btn-shimmer:hover::before { animation: shimmer-sweep 0.75s ease-in-out forwards; }
 
-/* ─── Fade-up entrance animations ─── */
+/* Pink button shimmer variant */
+.btn-pink-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-pink-shimmer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,200,220,0.5), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn-pink-shimmer:hover::before { animation: shimmer-sweep 0.7s ease-in-out forwards; }
+
+/* Card shimmer on hover */
+.product-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 150%; height: 100%;
+  background: linear-gradient(105deg, transparent 25%, rgba(249,168,212,0.05) 50%, transparent 75%);
+  transform: translateX(-100%);
+  z-index: 5;
+  pointer-events: none;
+}
+.product-card:hover::after { animation: shimmer-sweep 1s 0.1s ease forwards; }
+
+/* ─── Entrance animations ─── */
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-up {
-  animation: fade-up 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
+.animate-fade-up { animation: fade-up 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
 .delay-100 { animation-delay: 0.1s; }
 .delay-200 { animation-delay: 0.2s; }
 .delay-300 { animation-delay: 0.3s; }
 .delay-400 { animation-delay: 0.4s; }
 .delay-500 { animation-delay: 0.5s; }
 .delay-600 { animation-delay: 0.6s; }
+.delay-700 { animation-delay: 0.7s; }
 
-/* ─── Float animation (mascot) ─── */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-10px); }
+/* ─── Pink pulse ring on CTA ─── */
+@keyframes ping-pink {
+  75%, 100% { transform: scale(1.5); opacity: 0; }
 }
-.animate-float { animation: float 4s ease-in-out infinite; }
+.ping-pink { animation: ping-pink 1.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
-/* ─── Modal backdrop blur fade ─── */
+/* ─── Float animation ─── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+.animate-float { animation: float 5s ease-in-out infinite; }
+
+/* ─── Modal ─── */
 @keyframes modal-in {
-  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
   to   { opacity: 1; transform: scale(1) translateY(0); }
 }
-.modal-panel {
-  animation: modal-in 0.25s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
+.modal-panel { animation: modal-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) both; }
 
-/* ─── Tag color classes ─── */
-.tag-white  { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.55); border-color: rgba(255,255,255,0.1); }
-.tag-green  { background: rgba(16,185,129,0.1);  color: #34d399; border-color: rgba(16,185,129,0.2); }
-.tag-purple { background: rgba(139,92,246,0.1);  color: #a78bfa; border-color: rgba(139,92,246,0.2); }
-.tag-orange { background: rgba(249,115,22,0.1);  color: #fb923c; border-color: rgba(249,115,22,0.2); }
-.tag-red    { background: rgba(239,68,68,0.1);   color: #f87171; border-color: rgba(239,68,68,0.2); }
-.tag-sky    { background: rgba(14,165,233,0.1);  color: #38bdf8; border-color: rgba(14,165,233,0.2); }
-.tag-amber  { background: rgba(245,158,11,0.1);  color: #fbbf24; border-color: rgba(245,158,11,0.2); }
-.tag-pink   { background: rgba(236,72,153,0.1);  color: #f472b6; border-color: rgba(236,72,153,0.2); }
-
-/* ─── Snow (kept, disabled by default) ─── */
-.snow-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-.snow-particle  { position: absolute; top: -6px; background: rgba(255,255,255,0.45); border-radius: 50%; will-change: transform; }
-@keyframes snowfall-r {
-  0%   { transform: translateY(-8px) translateX(0); opacity: 0; }
-  6%   { opacity: 1; }
-  94%  { opacity: 0.4; }
-  100% { transform: translateY(100vh) translateX(20px); opacity: 0; }
-}
-@keyframes snowfall-l {
-  0%   { transform: translateY(-8px) translateX(0); opacity: 0; }
-  6%   { opacity: 1; }
-  94%  { opacity: 0.4; }
-  100% { transform: translateY(100vh) translateX(-20px); opacity: 0; }
+/* ─── Snow ─── */
+.snow-container { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.snow-particle {
+  position: absolute;
+  top: -8px;
+  background: rgba(255, 220, 235, 0.7);
+  border-radius: 50%;
+  will-change: transform, opacity;
+  box-shadow: 0 0 3px rgba(249, 168, 212, 0.4);
 }
 .drift-right { animation: snowfall-r linear infinite; }
 .drift-left  { animation: snowfall-l linear infinite; }
+
+@keyframes snowfall-r {
+  0%   { transform: translateY(-8px) translateX(0); opacity: 0; }
+  5%   { opacity: 0.8; }
+  95%  { opacity: 0.4; }
+  100% { transform: translateY(100vh) translateX(24px); opacity: 0; }
+}
+@keyframes snowfall-l {
+  0%   { transform: translateY(-8px) translateX(0); opacity: 0; }
+  5%   { opacity: 0.8; }
+  95%  { opacity: 0.4; }
+  100% { transform: translateY(100vh) translateX(-24px); opacity: 0; }
+}
+
+/* ─── Tag colors ─── */
+.tag-white  { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.55); border-color: rgba(255,255,255,0.1); }
+.tag-green  { background: rgba(16,185,129,0.1);  color: #34d399; border-color: rgba(16,185,129,0.2); }
+.tag-purple { background: rgba(139,92,246,0.1);  color: #a78bfa; border-color: rgba(139,92,246,0.2); }
+.tag-pink   { background: rgba(236,72,153,0.1);  color: #f472b6; border-color: rgba(236,72,153,0.2); }

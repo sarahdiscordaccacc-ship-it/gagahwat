@@ -1,6 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { ReactNode, useEffect, useState } from "react";
-import newLogoImg from "@assets/a4a9d3fc-56f9-4d64-be54-9a428011e2a1_1780927457037.jpg";
+import { Snow } from "./snow";
+import catLogoImg from "@assets/image_1781211573145.png";
+import dogsushiImg from "@assets/image_1781211854375.png";
 
 function DiscordIcon({ size = 15 }: { size?: number }) {
   return (
@@ -15,100 +17,118 @@ export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-white selection:text-black flex flex-col">
+    <div
+      className="min-h-screen text-white selection:bg-pink-300 selection:text-black flex flex-col relative"
+      style={{ background: "#080610" }}
+    >
+      {/* Snow (pre-fills screen on load via negative delays) */}
+      <Snow />
 
       {/* ── Navbar ── */}
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out ${
           scrolled
-            ? "bg-black/85 backdrop-blur-2xl border-b border-white/[0.07] shadow-[0_1px_0_0_rgba(255,255,255,0.04)]"
-            : "bg-transparent backdrop-blur-sm"
+            ? "border-b shadow-[0_1px_30px_rgba(249,168,212,0.06)]"
+            : "border-b border-transparent"
         }`}
+        style={
+          scrolled
+            ? {
+                background: "rgba(8,6,16,0.88)",
+                backdropFilter: "blur(24px)",
+                WebkitBackdropFilter: "blur(24px)",
+                borderColor: "rgba(249,168,212,0.1)",
+              }
+            : {
+                background: "transparent",
+                backdropFilter: "blur(4px)",
+                WebkitBackdropFilter: "blur(4px)",
+              }
+        }
       >
-        <div className="mx-auto px-6 h-[60px] flex items-center max-w-6xl gap-8">
+        <div className="mx-auto px-6 h-[58px] flex items-center max-w-6xl gap-8">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <img
-              src={newLogoImg}
-              alt="WumpStore"
-              className="w-7 h-7 object-cover rounded-full opacity-90 group-hover:opacity-100 transition-opacity"
-            />
-            <span className="text-[14px] font-semibold tracking-tight text-white/90 group-hover:text-white transition-colors">
-              WumpStore
+          <Link href="/" className="flex items-center gap-2 shrink-0 group">
+            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 border border-pink-300/20">
+              <img
+                src={catLogoImg}
+                alt="CheatMoggle"
+                className="w-full h-full object-cover object-left"
+              />
+            </div>
+            <span className="text-[14px] font-bold tracking-tight">
+              <span className="text-white group-hover:text-white transition-colors">Cheat</span>
+              <span className="text-pink-300">moggle</span>
             </span>
           </Link>
 
           {/* Nav links */}
           <div className="flex items-center gap-7 flex-1">
-            {[{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }].map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className={`nav-link text-[13px] font-medium transition-colors pb-0.5 ${
-                  location === href ? "text-white active" : "text-white/45 hover:text-white"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
+            <Link
+              href="/"
+              className={`nav-link text-[13px] font-medium pb-0.5 transition-colors ${
+                location === "/" ? "text-white active" : "text-white/40 hover:text-white"
+              }`}
+            >
+              Home
+            </Link>
+            <a
+              href="#features"
+              className="nav-link text-[13px] font-medium pb-0.5 text-white/40 hover:text-white transition-colors"
+            >
+              Features
+            </a>
           </div>
 
-          {/* Right */}
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="https://discord.gg/WumpusStore"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Discord"
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-white/30 hover:text-white/70 hover:bg-white/[0.05] transition-all duration-200"
-            >
-              <DiscordIcon size={14} />
-            </a>
-            <Link
-              href="/shop"
-              className="btn-shimmer inline-flex items-center gap-1.5 bg-white text-black text-[12px] font-semibold px-4 py-1.5 rounded-lg hover:bg-white/90 transition-colors duration-200"
-            >
-              Browse
-            </Link>
-          </div>
+          {/* Right: Discord join */}
+          <a
+            href="https://discord.gg/cheatmoggle"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-pink-shimmer shrink-0 inline-flex items-center gap-2 border border-pink-300/25 text-pink-300 hover:bg-pink-300/10 font-semibold px-4 py-1.5 rounded-lg text-[12px] transition-all duration-200"
+          >
+            <DiscordIcon size={13} />
+            Join Discord
+          </a>
         </div>
       </nav>
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col relative z-10">
         {children}
       </main>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-white/[0.05] py-7 mt-auto">
-        <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 max-w-6xl">
-          <div className="flex items-center gap-2.5">
-            <img src={newLogoImg} alt="" className="w-5 h-5 rounded-full opacity-40" />
+      <footer className="relative z-10 border-t py-8 mt-auto" style={{ borderColor: "rgba(249,168,212,0.08)" }}>
+        <div className="container mx-auto px-6 max-w-6xl">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+
+            {/* Copyright */}
             <p className="text-white/20 text-[12px]">
-              developed by <span className="text-white/35">@deedoj</span> known as <span className="text-white/35">dogsushi</span>
+              © 2026 <span className="text-white/35">Cheat</span><span className="text-pink-300/60">moggle</span>
+              <span className="text-white/15">. All Rights Reserved.</span>
             </p>
-          </div>
-          <div className="flex items-center gap-6">
-            {[
-              { href: "https://discord.gg/WumpusStore", label: "Discord" },
-              { href: "https://t.me/WumpusStore", label: "Telegram" },
-            ].map(({ href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white/20 text-[12px] hover:text-white/50 transition-colors duration-200"
-              >
-                {label}
-              </a>
-            ))}
+
+            {/* Developer credit */}
+            <div className="flex items-center gap-3">
+              <span className="text-white/15 text-[11px] font-semibold tracking-[0.1em] uppercase">Website Developers</span>
+              <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.07] rounded-full pl-1 pr-3 py-1">
+                <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 border border-pink-300/20">
+                  <img
+                    src={dogsushiImg}
+                    alt="dogsushi"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <span className="text-[11px] font-semibold text-white/45">dogsushi</span>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
