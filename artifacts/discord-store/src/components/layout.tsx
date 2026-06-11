@@ -2,7 +2,6 @@ import { Link, useLocation } from "wouter";
 import { ReactNode, useEffect, useState } from "react";
 import { Snow } from "./snow";
 import catLogoImg from "@assets/image_1781211573145.png";
-import dogsushiImg from "@assets/image_1781211854375.png";
 
 function DiscordIcon({ size = 15 }: { size?: number }) {
   return (
@@ -27,50 +26,57 @@ export function Layout({ children }: { children: ReactNode }) {
       className="min-h-screen text-white selection:bg-pink-300 selection:text-black flex flex-col relative"
       style={{ background: "#080610" }}
     >
-      {/* Snow (pre-fills screen on load via negative delays) */}
       <Snow />
 
-      {/* ── Navbar ── */}
+      {/* ── Navbar (xeno.now style) ── */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out ${
-          scrolled
-            ? "border-b shadow-[0_1px_30px_rgba(249,168,212,0.06)]"
-            : "border-b border-transparent"
-        }`}
+        className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out"
         style={
           scrolled
             ? {
-                background: "rgba(8,6,16,0.88)",
-                backdropFilter: "blur(24px)",
-                WebkitBackdropFilter: "blur(24px)",
-                borderColor: "rgba(249,168,212,0.1)",
+                background: "rgba(8,6,16,0.9)",
+                backdropFilter: "blur(28px)",
+                WebkitBackdropFilter: "blur(28px)",
+                borderBottom: "1px solid rgba(249,168,212,0.09)",
+                boxShadow: "0 2px 40px rgba(249,168,212,0.05)",
               }
             : {
-                background: "transparent",
-                backdropFilter: "blur(4px)",
-                WebkitBackdropFilter: "blur(4px)",
+                background: "rgba(8,6,16,0.55)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                borderBottom: "1px solid rgba(255,255,255,0.04)",
               }
         }
       >
-        <div className="mx-auto px-6 h-[58px] flex items-center max-w-6xl gap-8">
+        {/* Line grid in nav (xeno.now) */}
+        <div className="nav-grid-overlay" />
+
+        <div className="relative z-10 mx-auto px-6 h-[58px] flex items-center max-w-6xl">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0 group">
-            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 border border-pink-300/20">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 group mr-10">
+            <div
+              className="w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center"
+              style={{
+                background: "rgba(255,255,255,0.06)",
+                border: "1px solid rgba(249,168,212,0.15)",
+              }}
+            >
               <img
                 src={catLogoImg}
                 alt="CheatMoggle"
-                className="w-full h-full object-cover object-left"
+                className="w-[200%] object-cover object-left"
+                style={{ marginLeft: "-50%" }}
               />
             </div>
             <span className="text-[14px] font-bold tracking-tight">
-              <span className="text-white group-hover:text-white transition-colors">Cheat</span>
-              <span className="text-pink-300">moggle</span>
+              <span className="text-white">Cheat</span>
+              <span style={{ color: "#f9a8d4" }}>moggle</span>
             </span>
           </Link>
 
-          {/* Nav links */}
-          <div className="flex items-center gap-7 flex-1">
+          {/* Nav links — centered */}
+          <div className="flex items-center gap-8 flex-1">
             <Link
               href="/"
               className={`nav-link text-[13px] font-medium pb-0.5 transition-colors ${
@@ -85,14 +91,26 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               Features
             </a>
+            <a
+              href="#product"
+              className="nav-link text-[13px] font-medium pb-0.5 text-white/40 hover:text-white transition-colors"
+            >
+              Buy
+            </a>
           </div>
 
-          {/* Right: Discord join */}
+          {/* Join Discord — pill like reference image */}
           <a
             href="https://discord.gg/cheatmoggle"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-pink-shimmer shrink-0 inline-flex items-center gap-2 border border-pink-300/25 text-pink-300 hover:bg-pink-300/10 font-semibold px-4 py-1.5 rounded-lg text-[12px] transition-all duration-200"
+            className="btn-pink-shimmer shrink-0 inline-flex items-center gap-2 font-semibold px-5 py-2 text-[12px] transition-all duration-200 active:scale-95"
+            style={{
+              background: "rgba(249,168,212,0.07)",
+              border: "1px solid rgba(249,168,212,0.22)",
+              borderRadius: 999,
+              color: "#f9a8d4",
+            }}
           >
             <DiscordIcon size={13} />
             Join Discord
@@ -105,31 +123,17 @@ export function Layout({ children }: { children: ReactNode }) {
       </main>
 
       {/* ── Footer ── */}
-      <footer className="relative z-10 border-t py-8 mt-auto" style={{ borderColor: "rgba(249,168,212,0.08)" }}>
-        <div className="container mx-auto px-6 max-w-6xl">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-
-            {/* Copyright */}
-            <p className="text-white/20 text-[12px]">
-              © 2026 <span className="text-white/35">Cheat</span><span className="text-pink-300/60">moggle</span>
-              <span className="text-white/15">. All Rights Reserved.</span>
-            </p>
-
-            {/* Developer credit */}
-            <div className="flex items-center gap-3">
-              <span className="text-white/15 text-[11px] font-semibold tracking-[0.1em] uppercase">Website Developers</span>
-              <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.07] rounded-full pl-1 pr-3 py-1">
-                <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 border border-pink-300/20">
-                  <img
-                    src={dogsushiImg}
-                    alt="dogsushi"
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                <span className="text-[11px] font-semibold text-white/45">dogsushi</span>
-              </div>
-            </div>
-          </div>
+      <footer
+        className="relative z-10 py-6 mt-auto"
+        style={{ borderTop: "1px solid rgba(249,168,212,0.06)" }}
+      >
+        <div className="container mx-auto px-6 max-w-6xl text-center">
+          <p style={{ color: "rgba(255,255,255,0.15)", fontSize: 12 }}>
+            © 2026{" "}
+            <span style={{ color: "rgba(255,255,255,0.3)" }}>Cheat</span>
+            <span style={{ color: "rgba(249,168,212,0.5)" }}>moggle</span>
+            <span style={{ color: "rgba(255,255,255,0.1)" }}>. All Rights Reserved.</span>
+          </p>
         </div>
       </footer>
     </div>
