@@ -328,35 +328,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ──────── SOCIAL PROOF STATS ──────── */}
-      <section className="px-6 py-16 relative z-10">
-        <div className="container mx-auto max-w-5xl">
-          <div
-            className="flex flex-wrap justify-center gap-px overflow-hidden"
-            style={{ borderRadius: 20, border: "1px solid rgba(249,168,212,0.08)" }}
-          >
-            {[
-              { target: "400M+", label: "Users Worldwide" },
-              { target: "1B+", label: "Sessions Run" },
-              { target: "99.9%", label: "Uptime" },
-              { target: "0", label: "Times Detected" },
-            ].map(({ target, label }, i) => (
-              <div
-                key={label}
-                className="flex-1 flex justify-center py-8"
-                style={{
-                  background: "rgba(249,168,212,0.02)",
-                  minWidth: 180,
-                  borderRight: i < 3 ? "1px solid rgba(249,168,212,0.08)" : "none",
-                }}
-              >
-                <CountUp target={target} label={label} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ──────── FEATURES (editorial numbered) ──────── */}
       <section id="features" className="px-6 pb-20 relative z-10">
         <div className="container mx-auto max-w-5xl">
