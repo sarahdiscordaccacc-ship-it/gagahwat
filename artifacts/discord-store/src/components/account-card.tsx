@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Account } from "@workspace/api-client-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShoppingCart } from "lucide-react";
+import { PurchaseModal } from "./purchase-modal";
 
 const BADGE_BASE = "https://raw.githubusercontent.com/Fmasterpro27/Discord-badges/main/assets/profile_badges/";
 
@@ -25,26 +26,6 @@ const BADGE_META: Record<string, { label: string; file: string }> = {
   username:         { label: "Legacy Username",    file: "username.png" },
 };
 
-const TIER_STYLE: Record<string, string> = {
-  og:                  "bg-white text-black",
-  rare:                "bg-transparent text-white border border-white/60",
-  nitro:               "bg-[#5865f2] text-white",
-  early_supporter:     "bg-[#8954af] text-white",
-  hype_squad_events:   "bg-[#e98d28] text-white",
-  hype_squad_balance:  "bg-[#46a29f] text-white",
-  hype_squad_bravery:  "bg-[#e87082] text-white",
-  hype_squad_brilliance:"bg-[#9c5aef] text-white",
-  bug_hunter:          "bg-[#4fdc7c] text-black",
-  bug_hunter_gold:     "bg-[#f0b232] text-black",
-  partner:             "bg-[#3ba4d0] text-white",
-  staff:               "bg-[#5b99b8] text-white",
-  certified_mod:       "bg-[#47b784] text-white",
-  active_developer:    "bg-[#3d8a5e] text-white",
-  bot_developer:       "bg-[#4285f4] text-white",
-  connections:         "bg-white/10 text-white/70 border border-white/20",
-  common:              "bg-white/8 text-white/50 border border-white/15",
-};
-
 const TIER_LABEL: Record<string, string> = {
   og: "OG", rare: "Rare", nitro: "Nitro", early_supporter: "Early Supporter",
   hype_squad_events: "HypeSquad Events", hype_squad_balance: "HypeSquad Balance",
@@ -55,172 +36,193 @@ const TIER_LABEL: Record<string, string> = {
 };
 
 export const TAG_COLOR_CLASSES: Record<string, string> = {
-  white:  "bg-white/[0.07] text-white/60 border-white/[0.12]",
-  green:  "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-  orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-  red:    "bg-red-500/10 text-red-400 border-red-500/20",
-  sky:    "bg-sky-500/10 text-sky-400 border-sky-500/20",
-  amber:  "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  pink:   "bg-pink-500/10 text-pink-400 border-pink-500/20",
-  blue:   "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  white:  "tag-white",
+  green:  "tag-green",
+  purple: "tag-purple",
+  orange: "tag-orange",
+  red:    "tag-red",
+  sky:    "tag-sky",
+  amber:  "tag-amber",
+  pink:   "tag-pink",
+  blue:   "tag-sky",
 };
 
-function getTagStyle(tag: string, tagColor?: string | null): string {
+function getTagClass(tag: string, tagColor?: string | null): string {
   if (tagColor && TAG_COLOR_CLASSES[tagColor]) return TAG_COLOR_CLASSES[tagColor]!;
   const t = tag.toLowerCase();
-  if (t.includes("new")) return TAG_COLOR_CLASSES.green!;
-  if (t.includes("most") || t.includes("viewed")) return TAG_COLOR_CLASSES.purple!;
-  if (t.includes("hot") || t.includes("deal")) return TAG_COLOR_CLASSES.orange!;
-  if (t.includes("today") || t.includes("only")) return TAG_COLOR_CLASSES.sky!;
-  if (t.includes("limited") || t.includes("stock")) return TAG_COLOR_CLASSES.red!;
-  return TAG_COLOR_CLASSES.white!;
+  if (t.includes("new")) return "tag-green";
+  if (t.includes("most") || t.includes("viewed")) return "tag-purple";
+  if (t.includes("hot") || t.includes("deal")) return "tag-orange";
+  if (t.includes("today") || t.includes("only")) return "tag-sky";
+  if (t.includes("limited") || t.includes("stock")) return "tag-red";
+  return "tag-white";
 }
 
-type ExtendedAccount = Account & { tagColor?: string | null };
+type ExtAccount = Account & { tag?: string | null; tagColor?: string | null; imageUrls?: string[] };
 
 export function AccountCard({ account }: { account: Account }) {
-  const ext = account as ExtendedAccount;
+  const ext = account as ExtAccount;
+  const tag = ext.tag;
   const tierKey = account.tier.toLowerCase();
-  const tierStyle = TIER_STYLE[tierKey] ?? TIER_STYLE.common;
   const tierLabel = TIER_LABEL[tierKey] ?? account.tier;
-  const tag = (account as Account & { tag?: string | null }).tag;
 
   const images: string[] = (() => {
-    const urls = (account as Account & { imageUrls?: string[] }).imageUrls;
-    if (urls && urls.length > 0) return urls;
+    if (ext.imageUrls && ext.imageUrls.length > 0) return ext.imageUrls;
     if (account.imageUrl) return [account.imageUrl];
     return [];
   })();
 
   const [imgIdx, setImgIdx] = useState(0);
-  const currentImg = images[imgIdx];
+  const [showModal, setShowModal] = useState(false);
   const hasMultiple = images.length > 1;
 
   return (
-    <div
-      data-testid={`card-account-${account.id}`}
-      className="shimmer-card bg-card border border-card-border rounded-2xl overflow-hidden flex flex-col h-full"
-    >
-      {/* Image */}
-      <div className="relative w-full aspect-[16/9] bg-[#060609] overflow-hidden group">
-        {currentImg ? (
-          <img src={currentImg} alt={account.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-5xl font-black text-white/[0.04] tracking-tighter select-none">
-              {tierLabel.toUpperCase()}
+    <>
+      <div className="store-card flex flex-col h-full" data-testid={`card-account-${account.id}`}>
+
+        {/* ── Image ── */}
+        <div className="relative w-full aspect-[16/9] bg-[#0a0a0a] overflow-hidden group">
+          {images[imgIdx] ? (
+            <img src={images[imgIdx]!} alt={account.title} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <span className="text-4xl font-black text-white/[0.03] tracking-tighter select-none uppercase">
+                {tierLabel}
+              </span>
+            </div>
+          )}
+
+          {/* Tier badge */}
+          <div className="absolute top-3 left-3">
+            <span className="text-[10px] font-bold tracking-wider uppercase bg-black/70 backdrop-blur-sm text-white/60 border border-white/[0.12] px-2.5 py-1 rounded-md">
+              {tierLabel}
             </span>
           </div>
-        )}
 
-        {hasMultiple && (
-          <>
-            <button
-              onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              <ChevronLeft className="w-4 h-4 text-white" />
-            </button>
-            <button
-              onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              <ChevronRight className="w-4 h-4 text-white" />
-            </button>
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-              {images.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setImgIdx(i)}
-                  className={`w-1.5 h-1.5 rounded-full transition-all ${i === imgIdx ? "bg-white w-3" : "bg-white/40"}`}
-                />
-              ))}
+          {/* Sold overlay */}
+          {account.sold && (
+            <div className="absolute inset-0 bg-black/80 flex items-center justify-center">
+              <span className="text-white/40 font-bold tracking-[0.2em] text-xs uppercase">Sold Out</span>
             </div>
-          </>
-        )}
+          )}
 
-        {account.sold && (
-          <div className="absolute inset-0 bg-black/75 flex items-center justify-center">
-            <span className="text-white/50 font-bold tracking-widest text-sm uppercase">Sold Out</span>
-          </div>
-        )}
-      </div>
-
-      {/* Body */}
-      <div className="flex flex-col flex-1 p-5">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-[15px] font-semibold leading-snug">{account.title}</h3>
-          {account.memberSince && (
-            <span className="text-white/25 text-[11px] font-mono shrink-0 mt-0.5">{account.memberSince}</span>
+          {/* Multi-image nav */}
+          {hasMultiple && !account.sold && (
+            <>
+              <button
+                onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/90"
+              >
+                <ChevronLeft className="w-4 h-4 text-white" />
+              </button>
+              <button
+                onClick={() => setImgIdx((i) => (i + 1) % images.length)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/90"
+              >
+                <ChevronRight className="w-4 h-4 text-white" />
+              </button>
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setImgIdx(i)}
+                    className={`h-1 rounded-full transition-all duration-200 ${i === imgIdx ? "bg-white w-4" : "bg-white/35 w-1.5"}`}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
 
-        {account.description && (
-          <p className="text-white/40 text-sm mb-3 leading-relaxed">{account.description}</p>
-        )}
+        {/* ── Body ── */}
+        <div className="flex flex-col flex-1 p-5">
 
-        {/* Discord badges */}
-        {account.badges && account.badges.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {account.badges.map((badgeId: string) => {
-              const meta = BADGE_META[badgeId];
-              if (!meta) return null;
-              return (
-                <img
-                  key={badgeId}
-                  src={`${BADGE_BASE}${meta.file}`}
-                  alt={meta.label}
-                  title={meta.label}
-                  className="w-5 h-5 object-contain"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                />
-              );
-            })}
+          {/* Title row */}
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <h3 className="text-[14px] font-semibold text-white leading-snug line-clamp-2 flex-1">
+              {account.title}
+            </h3>
+            {account.memberSince && (
+              <span className="text-[10px] font-mono text-white/20 shrink-0 mt-0.5">{account.memberSince}</span>
+            )}
           </div>
-        )}
 
-        {/* Features */}
-        {account.features.length > 0 && (
-          <ul className="space-y-1.5 mb-4 flex-1">
-            {account.features.map((f: string, i: number) => (
-              <li key={i} className="flex items-center gap-2 text-xs text-white/50">
-                <span className="text-white/25 text-base leading-none shrink-0">·</span>
-                <span>{f}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+          {/* Description */}
+          {account.description && (
+            <p className="text-[12px] text-white/35 leading-relaxed mb-3 line-clamp-2">{account.description}</p>
+          )}
 
-        {/* Tag with custom color */}
-        {tag && (
-          <div className="mb-4">
-            <span className={`inline-flex items-center gap-1.5 border text-[11px] font-semibold px-2.5 py-1 rounded-lg ${getTagStyle(tag, ext.tagColor)}`}>
-              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
-              {tag}
-            </span>
-          </div>
-        )}
+          {/* Badges */}
+          {account.badges && account.badges.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-3.5">
+              {account.badges.map((id: string) => {
+                const meta = BADGE_META[id];
+                if (!meta) return null;
+                return (
+                  <img
+                    key={id}
+                    src={`${BADGE_BASE}${meta.file}`}
+                    alt={meta.label}
+                    title={meta.label}
+                    className="w-[18px] h-[18px] object-contain"
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                  />
+                );
+              })}
+            </div>
+          )}
 
-        {/* Price + Buy */}
-        <div className="mt-auto pt-4 border-t border-white/[0.05]">
-          <p className="text-white/25 text-[10px] font-semibold tracking-widest uppercase mb-1">Starting from</p>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-2xl font-bold">${account.price.toLocaleString()}</span>
+          {/* Features */}
+          {account.features.length > 0 && (
+            <ul className="space-y-1 mb-3.5 flex-1">
+              {account.features.slice(0, 4).map((f: string, i: number) => (
+                <li key={i} className="flex items-center gap-2 text-[12px] text-white/40">
+                  <span className="w-1 h-1 rounded-full bg-white/20 shrink-0" />
+                  {f}
+                </li>
+              ))}
+              {account.features.length > 4 && (
+                <li className="text-[11px] text-white/20">+{account.features.length - 4} more</li>
+              )}
+            </ul>
+          )}
+
+          {/* Tag */}
+          {tag && (
+            <div className="mb-4">
+              <span className={`inline-flex items-center gap-1.5 border text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-md uppercase ${getTagClass(tag, ext.tagColor)}`}>
+                <span className="w-1 h-1 rounded-full bg-current" />
+                {tag}
+              </span>
+            </div>
+          )}
+
+          {/* Price + CTA */}
+          <div className="mt-auto pt-4 border-t border-white/[0.05] flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[9px] text-white/20 font-semibold tracking-[0.1em] uppercase mb-0.5">Price</p>
+              <p className="text-[20px] font-black text-white leading-none">
+                ${account.price.toLocaleString()}
+              </p>
+            </div>
             <button
+              onClick={() => !account.sold && setShowModal(true)}
               disabled={account.sold}
               data-testid={`btn-buy-${account.id}`}
-              className={`shrink-0 px-5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all ${
+              className={`btn-shimmer flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-semibold transition-all duration-200 ${
                 account.sold
-                  ? "bg-white/5 text-white/20 cursor-not-allowed"
-                  : "bg-white text-black shimmer-btn hover:bg-white/90"
+                  ? "bg-white/[0.04] text-white/20 cursor-not-allowed"
+                  : "bg-white text-black hover:bg-white/90"
               }`}
             >
-              {account.sold ? "Sold Out" : "Purchase"}
+              <ShoppingCart className="w-3.5 h-3.5" />
+              {account.sold ? "Sold" : "Purchase"}
             </button>
           </div>
         </div>
       </div>
-    </div>
+
+      {showModal && <PurchaseModal account={account} onClose={() => setShowModal(false)} />}
+    </>
   );
 }
